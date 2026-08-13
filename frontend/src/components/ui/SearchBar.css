@@ -1,0 +1,22 @@
+.searchbar-container {
+  position: relative;
+  width: 100%;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-muted);
+  font-size: 14px;
+  display: flex;
+  transition: color var(--transition-fast);
+}
+
+.clear-btn:hover {
+  color: var(--color-danger);
+}

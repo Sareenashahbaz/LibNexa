@@ -1,0 +1,270 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+}
+
+/* Smooth global theme transitions */
+html {
+  scroll-behavior: smooth;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--color-background);
+  color: var(--color-text);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* All elements inherit smooth transition when theme switches */
+*, *::before, *::after {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Exception: don't animate transforms or opacity (breaks animations) */
+.card:hover, .settings-card:hover, .stat-card:hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-heading);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+
+p {
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  outline: none;
+  color: var(--color-heading);
+  background: var(--color-card);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
+}
+
+.container {
+  width: min(1400px, 92%);
+  margin: 0 auto;
+}
+
+.section {
+  padding: var(--space-10) 0;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mt-2 {
+  margin-top: var(--space-2);
+}
+
+.mt-4 {
+  margin-top: var(--space-4);
+}
+
+.mb-2 {
+  margin-bottom: var(--space-2);
+}
+
+.mb-4 {
+  margin-bottom: var(--space-4);
+}
+
+::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
+button:focus,
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   DARK THEME — Global overrides for any
+   hardcoded light colors remaining in pages
+   ========================================== */
+.dark-theme input,
+.dark-theme textarea,
+.dark-theme select {
+  background: var(--color-card);
+  color: var(--color-heading);
+  border-color: var(--color-border);
+}
+
+.dark-theme .card {
+  background: var(--color-card);
+  border-color: var(--color-border);
+}
+
+/* Dashboard rank badge */
+.dark-theme .dashboard__rank {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+}
+
+/* Dashboard book row */
+.dark-theme .dashboard__book {
+  border-bottom-color: var(--color-border);
+}
+
+/* Error banners */
+.dark-theme .dashboard__error,
+.dark-theme .resource-page__error,
+.dark-theme .intel-error {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* Table rows */
+.dark-theme .resource-page__table tr:hover td,
+.dark-theme .custom-table tbody tr:hover,
+.dark-theme .intel-table tbody tr:hover {
+  background: var(--color-surface);
+}
+
+/* Status badges on intel page */
+.dark-theme .severity-high .severity-badge {
+  background: rgba(220, 38, 38, 0.2);
+  color: #f87171;
+}
+
+.dark-theme .severity-medium .severity-badge {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fb923c;
+}
+
+.dark-theme .severity-low .severity-badge {
+  background: rgba(234, 179, 8, 0.2);
+  color: #facc15;
+}
+
+.dark-theme .risk-high {
+  background: rgba(220, 38, 38, 0.2);
+  color: #f87171;
+}
+
+.dark-theme .risk-medium {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fb923c;
+}
+
+.dark-theme .risk-low {
+  background: rgba(22, 163, 74, 0.2);
+  color: #4ade80;
+}
+
+.dark-theme .priority-badge {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+/* Stat card icons keep colours but adapt backgrounds */
+.dark-theme .stat-card--blue .stat-card__icon  { background: rgba(37, 89, 215, 0.2); }
+.dark-theme .stat-card--green .stat-card__icon { background: rgba(21, 128, 61, 0.2); }
+.dark-theme .stat-card--orange .stat-card__icon { background: rgba(194, 65, 12, 0.2); }
+.dark-theme .stat-card--red .stat-card__icon   { background: rgba(220, 38, 38, 0.2); }
+.dark-theme .stat-card--purple .stat-card__icon { background: rgba(124, 58, 237, 0.2); }
+.dark-theme .stat-card--teal .stat-card__icon  { background: rgba(15, 118, 110, 0.2); }
+
+/* Health score ring */
+.dark-theme .health__score {
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+/* Intel list items */
+.dark-theme .intel-list__item {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+/* Form switch row */
+.dark-theme .form-switch {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}

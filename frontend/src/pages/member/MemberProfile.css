@@ -1,0 +1,940 @@
+
+/* ========================================================
+   MEMBER PROFILE
+   Premium Academic SaaS / Library Portal
+========================================================= */
+
+.resource-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 0 2.5rem;
+}
+
+
+/* =========================================================
+   GLOBAL ALERTS
+========================================================= */
+
+.profile-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid transparent;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.profile-alert--error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.profile-alert--success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.profile-alert--success svg {
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+
+/* =========================================================
+   PROFILE ERROR
+========================================================= */
+
+.profile-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+    padding: 2rem;
+    text-align: center;
+}
+
+.profile-error h3 {
+    margin: 0 0 0.5rem;
+    color: #172033;
+    font-size: 1.2rem;
+}
+
+.profile-error p {
+    margin: 0 0 1.25rem;
+    max-width: 480px;
+    color: #667085;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.profile-primary-btn,
+.profile-secondary-btn,
+.profile-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.65rem 1.1rem;
+    border-radius: 0.65rem;
+    border: 1px solid transparent;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.profile-primary-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #123c69;
+}
+
+.profile-primary-btn:hover:not(:disabled) {
+    background: #164f8b;
+    border-color: #0d3157;
+    box-shadow: 0 5px 14px rgba(18, 60, 105, 0.18);
+    transform: translateY(-1px);
+}
+
+.profile-secondary-btn {
+    background: #ffffff;
+    color: #123c69;
+    border-color: #d0d5dd;
+}
+
+.profile-secondary-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #123c69;
+}
+
+.profile-cancel-btn {
+    background: #ffffff;
+    color: #475467;
+    border-color: #d0d5dd;
+}
+
+.profile-cancel-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #98a2b3;
+}
+
+.profile-primary-btn:disabled,
+.profile-secondary-btn:disabled,
+.profile-cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   PROFILE OVERVIEW
+========================================================= */
+
+.profile-overview {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+}
+
+
+/* =========================================================
+   PROFILE AVATAR
+========================================================= */
+
+.profile-avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 118px;
+    height: 118px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    background: linear-gradient(
+        145deg,
+        #dbeafe,
+        #e0e7ff
+    );
+    box-shadow:
+        0 0 0 1px #dbe3ee,
+        0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar span {
+    color: #123c69;
+    font-size: 2.4rem;
+    font-weight: 700;
+}
+
+.profile-avatar-section small {
+    display: block;
+    max-width: 190px;
+    margin-top: 0.65rem;
+    color: #98a2b3;
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   PROFILE IDENTITY
+========================================================= */
+
+.profile-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-width: 0;
+}
+
+.profile-label {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    color: #667085;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.profile-identity h2 {
+    margin: 0;
+    color: #172033;
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.profile-identity > div:first-child p {
+    margin: 0.45rem 0 0;
+    color: #667085;
+    font-size: 0.92rem;
+}
+
+
+/* =========================================================
+   PROFILE META
+========================================================= */
+
+.profile-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(105px, 1fr));
+    gap: 1rem;
+    min-width: 360px;
+}
+
+.profile-meta > div {
+    padding: 0.85rem 1rem;
+    border: 1px solid #eaecf0;
+    border-radius: 0.7rem;
+    background: #f8fafc;
+}
+
+.profile-meta span {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: #667085;
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.profile-meta strong {
+    display: block;
+    color: #172033;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.status-active {
+    color: #15803d !important;
+}
+
+.status-inactive {
+    color: #b91c1c !important;
+}
+
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.profile-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-section-eyebrow {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #123c69;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.profile-section-header h2,
+.security-header h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 1.2rem;
+    line-height: 1.35;
+}
+
+.profile-section-header p,
+.security-header p {
+    margin: 0.4rem 0 0;
+    color: #667085;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   PROFILE FORM
+========================================================= */
+
+.profile-form {
+    width: 100%;
+}
+
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+}
+
+.profile-field {
+    min-width: 0;
+}
+
+.profile-field--full {
+    grid-column: 1 / -1;
+}
+
+.profile-field label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: #344054;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.profile-field input,
+.profile-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d0d5dd;
+    border-radius: 0.65rem;
+    background: #ffffff;
+    color: #172033;
+    font-family: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.profile-field input {
+    min-height: 44px;
+    padding: 0 0.85rem;
+}
+
+.profile-field textarea {
+    min-height: 105px;
+    padding: 0.75rem 0.85rem;
+    resize: vertical;
+}
+
+.profile-field input::placeholder,
+.profile-field textarea::placeholder {
+    color: #98a2b3;
+}
+
+.profile-field input:focus,
+.profile-field textarea:focus {
+    border-color: #123c69;
+    box-shadow: 0 0 0 3px rgba(18, 60, 105, 0.1);
+}
+
+.profile-field input:disabled,
+.profile-field textarea:disabled {
+    background: #f8fafc;
+    border-color: #eaecf0;
+    color: #667085;
+    cursor: default;
+}
+
+.profile-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #eaecf0;
+}
+
+
+/* =========================================================
+   ACCOUNT SECURITY HEADER
+========================================================= */
+
+.security-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.security-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 0.75rem;
+    background: #eff6ff;
+    color: #123c69;
+    font-size: 1rem;
+}
+
+.security-divider {
+    width: 100%;
+    height: 1px;
+    margin: 1.5rem 0;
+    background: #eaecf0;
+}
+
+
+/* =========================================================
+   PASSWORD FORM
+========================================================= */
+
+.password-form {
+    width: 100%;
+}
+
+.password-form-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+
+.password-lock-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 0.65rem;
+    background: #f2f4f7;
+    color: #475467;
+    font-size: 0.9rem;
+}
+
+.password-form-intro h3 {
+    margin: 0;
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.password-form-intro p {
+    margin: 0.3rem 0 0;
+    color: #667085;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   PASSWORD ALERTS
+========================================================= */
+
+.password-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.65rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.password-alert--error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.password-alert--success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+.password-alert--success svg {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+}
+
+.password-alert--success div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.password-alert--success strong {
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.password-alert--success span {
+    font-size: 0.8rem;
+}
+
+
+/* =========================================================
+   PASSWORD FIELDS
+========================================================= */
+
+.password-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+}
+
+.password-input-wrapper {
+    position: relative;
+}
+
+.password-input-wrapper input {
+    padding-right: 3rem !important;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: #667085;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.password-toggle:hover {
+    background: #f2f4f7;
+    color: #123c69;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #123c69;
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   PASSWORD STRENGTH
+========================================================= */
+
+.password-strength {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+}
+
+.password-strength-bars {
+    display: flex;
+    gap: 0.25rem;
+    flex: 1;
+}
+
+.password-strength-bars span {
+    height: 4px;
+    flex: 1;
+    border-radius: 999px;
+    background: #e4e7ec;
+    transition:
+        background-color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.strength-active {
+    background: currentColor !important;
+}
+
+.strength-1 {
+    color: #dc2626;
+}
+
+.strength-2 {
+    color: #d97706;
+}
+
+.strength-3 {
+    color: #2563eb;
+}
+
+.strength-4 {
+    color: #15803d;
+}
+
+.password-strength-label {
+    min-width: 42px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.strength-text-1 {
+    color: #dc2626;
+}
+
+.strength-text-2 {
+    color: #d97706;
+}
+
+.strength-text-3 {
+    color: #2563eb;
+}
+
+.strength-text-4 {
+    color: #15803d;
+}
+
+
+/* =========================================================
+   PASSWORD REQUIREMENTS
+========================================================= */
+
+.password-requirements {
+    margin-top: 1.5rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #eaecf0;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+}
+
+.password-requirements h4 {
+    margin: 0 0 0.8rem;
+    color: #344054;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.requirement {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #667085;
+}
+
+.requirement + .requirement {
+    margin-top: 0.55rem;
+}
+
+.requirement > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    color: #98a2b3;
+    font-size: 0.72rem;
+}
+
+.requirement p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.requirement-valid {
+    color: #15803d;
+}
+
+.requirement-valid > span {
+    color: #15803d;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   PASSWORD ACTIONS
+========================================================= */
+
+.password-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #eaecf0;
+}
+
+.password-submit-btn {
+    min-width: 170px;
+}
+
+
+/* =========================================================
+   CARD SPACING
+========================================================= */
+
+.resource-page > .card,
+.resource-page > div.card {
+    margin-bottom: 1.25rem;
+}
+
+
+/* =========================================================
+   RESPONSIVE — LARGE TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .profile-overview {
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    .profile-identity {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .profile-meta {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .password-fields {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .resource-page {
+        padding-bottom: 1.5rem;
+    }
+
+    .profile-overview {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .profile-avatar-section {
+        width: 100%;
+    }
+
+    .profile-identity {
+        width: 100%;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-meta {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .profile-section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .profile-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-field--full {
+        grid-column: auto;
+    }
+
+    .profile-form-actions {
+        justify-content: stretch;
+    }
+
+    .profile-form-actions button {
+        flex: 1;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 560px) {
+
+    .profile-alert {
+        align-items: flex-start;
+        font-size: 0.82rem;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-avatar span {
+        font-size: 2rem;
+    }
+
+    .profile-identity h2 {
+        font-size: 1.35rem;
+    }
+
+    .profile-meta {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .profile-meta > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .profile-meta span {
+        margin-bottom: 0;
+    }
+
+    .profile-section-header h2,
+    .security-header h2 {
+        font-size: 1.08rem;
+    }
+
+    .profile-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .profile-form-actions button,
+    .password-submit-btn {
+        width: 100%;
+    }
+
+    .security-header {
+        gap: 0.75rem;
+    }
+
+    .security-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .password-form-intro {
+        gap: 0.7rem;
+    }
+
+    .password-requirements {
+        padding: 0.9rem;
+    }
+
+    .password-actions {
+        justify-content: stretch;
+    }
+
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.profile-primary-btn:focus-visible,
+.profile-secondary-btn:focus-visible,
+.profile-cancel-btn:focus-visible {
+    outline: 2px solid #123c69;
+    outline-offset: 2px;
+}
+
+.profile-field input:focus-visible,
+.profile-field textarea:focus-visible {
+    outline: none;
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .profile-primary-btn,
+    .profile-secondary-btn,
+    .profile-cancel-btn,
+    .profile-field input,
+    .profile-field textarea,
+    .password-toggle,
+    .password-strength-bars span {
+        transition: none;
+    }
+
+}
+

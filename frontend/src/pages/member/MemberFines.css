@@ -1,0 +1,500 @@
+.resource-page {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 24px;
+}
+
+
+/* ===========================================
+   Summary Cards
+=========================================== */
+
+.fine-summary {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 20px;
+}
+
+.fine-box {
+  background:
+    var(--color-surface);
+
+  border:
+    1px solid var(--color-border);
+
+  border-radius: 18px;
+
+  padding: 24px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.fine-box span {
+  font-size: 14px;
+
+  color:
+    var(--color-text-muted);
+}
+
+.fine-box strong {
+  font-size: 28px;
+
+  color:
+    var(--color-primary);
+}
+
+.fine-box.unpaid strong {
+  color: #dc2626;
+}
+
+
+/* ===========================================
+   Fine Cards Grid
+=========================================== */
+
+.fine-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 20px;
+}
+
+
+/* ===========================================
+   Fine Card
+=========================================== */
+
+.fine-card {
+  background:
+    var(--color-surface);
+
+  border:
+    1px solid var(--color-border);
+
+  border-radius: 18px;
+
+  padding: 22px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+
+  overflow: hidden;
+}
+
+.fine-card:hover {
+  transform:
+    translateY(-4px);
+
+  box-shadow:
+    0 12px 25px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ===========================================
+   Book Cover
+=========================================== */
+
+.fine-book-cover {
+  width: 100%;
+
+  height: 230px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  overflow: hidden;
+
+  margin-bottom: 2px;
+}
+
+.fine-book-cover-image {
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: contain;
+
+  display: block;
+}
+
+
+/*
+  The cover container remains 230px high
+  even when a book has no cover image.
+*/
+
+
+/* ===========================================
+   Header
+=========================================== */
+
+.fine-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-start;
+
+  gap: 10px;
+}
+
+.fine-header h3 {
+  margin: 0;
+
+  font-size: 18px;
+
+  line-height: 1.4;
+
+  color: var(--color-text);
+}
+
+
+/* ===========================================
+   Status Badges
+=========================================== */
+
+.paid,
+.unpaid {
+  padding:
+    6px 12px;
+
+  border-radius:
+    20px;
+
+  font-size:
+    13px;
+
+  font-weight:
+    600;
+
+  white-space:
+    nowrap;
+}
+
+.paid {
+  background:
+    #dcfce7;
+
+  color:
+    #166534;
+}
+
+.unpaid {
+  background:
+    #fee2e2;
+
+  color:
+    #991b1b;
+}
+
+
+/* ===========================================
+   Fine Details
+=========================================== */
+
+.fine-details {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.fine-details p {
+  margin: 0;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color:
+    var(--color-text-muted);
+
+  font-size: 14px;
+}
+
+.fine-details strong {
+  color:
+    var(--color-text);
+
+  text-align: right;
+}
+
+
+/* ===========================================
+   Pay Button
+=========================================== */
+
+.pay-btn {
+  width: 100%;
+
+  padding: 12px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background:
+    #2563eb;
+
+  color: white;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    0.3s ease;
+}
+
+.pay-btn:hover {
+  background:
+    #1d4ed8;
+
+  transform:
+    translateY(-2px);
+}
+
+.pay-btn:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* ===========================================
+   Empty State
+=========================================== */
+
+.empty-fine {
+  text-align: center;
+
+  padding: 40px;
+}
+
+.empty-fine h3 {
+  margin-bottom: 8px;
+}
+
+
+/* ===========================================
+   Payment Modal
+=========================================== */
+
+.payment-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 20px;
+
+  background:
+    rgba(15, 23, 42, 0.55);
+
+  backdrop-filter:
+    blur(6px);
+
+  z-index: 1000;
+}
+
+.payment-modal {
+  width: 100%;
+
+  max-width: 480px;
+
+  padding: 28px;
+
+  border-radius: 20px;
+
+  background:
+    var(--color-surface);
+
+  border:
+    1px solid var(--color-border);
+
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.2);
+}
+
+.payment-modal h2 {
+  margin-top: 0;
+
+  margin-bottom: 20px;
+
+  color:
+    var(--color-text);
+}
+
+.payment-modal p {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin: 12px 0;
+
+  color:
+    var(--color-text-muted);
+}
+
+.payment-modal p strong {
+  color:
+    var(--color-text);
+
+  text-align: right;
+}
+
+.payment-modal select {
+  width: 100%;
+
+  padding: 12px;
+
+  margin:
+    12px 0 16px;
+
+  border:
+    1px solid var(--color-border);
+
+  border-radius: 10px;
+
+  background:
+    var(--color-surface);
+
+  color:
+    var(--color-text);
+
+  font-size: 14px;
+}
+
+.cancel-btn {
+  width: 100%;
+
+  padding: 12px;
+
+  margin-top: 10px;
+
+  border:
+    1px solid var(--color-border);
+
+  border-radius: 12px;
+
+  background:
+    transparent;
+
+  color:
+    var(--color-text);
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.cancel-btn:hover {
+  background:
+    var(--color-border);
+}
+
+
+/* ===========================================
+   Tablet
+=========================================== */
+
+@media (max-width: 1100px) {
+  .fine-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+}
+
+
+/* ===========================================
+   Mobile
+=========================================== */
+
+@media (max-width: 700px) {
+  .fine-summary {
+    grid-template-columns:
+      1fr;
+  }
+
+  .fine-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+  .fine-book-cover {
+    height: 220px;
+  }
+
+  .fine-header {
+    flex-direction: column;
+  }
+
+  .payment-modal {
+    padding: 22px;
+  }
+}
+
+
+/* ===========================================
+   Small Mobile
+=========================================== */
+
+@media (max-width: 480px) {
+  .fine-card {
+    padding: 20px;
+  }
+
+  .fine-book-cover {
+    height: 210px;
+  }
+
+  .payment-modal p {
+    flex-direction: column;
+
+    gap: 4px;
+  }
+
+  .payment-modal p strong {
+    text-align: left;
+  }
+}

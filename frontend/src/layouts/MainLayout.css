@@ -1,0 +1,25 @@
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-text);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.app-content {
+  flex: 1;
+  margin-left: 270px;
+  transition: margin-left 0.3s ease, background 0.25s ease;
+  min-height: 100vh;
+  min-width: 0;
+  background: var(--color-background);
+}
+
+.app-layout.collapsed .app-content {
+  margin-left: 90px;
+}
+
+.page-content {
+  padding: 32px;
+  max-width: 1600px;
+}

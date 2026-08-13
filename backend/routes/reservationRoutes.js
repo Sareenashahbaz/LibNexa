@@ -1,0 +1,44 @@
+const express = require('express');
+const router = express.Router();
+const verifyToken = require('../middleware/authMiddleware');
+const authorizeRoles = require('../middleware/roleMiddleware');
+
+const reservationController = require('../controllers/reservationController');
+
+router.post(
+    '/',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian', 'Member'),
+    reservationController.reserveBook
+);
+router.get(
+    '/',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian'),
+    reservationController.getAllReservations
+);
+router.get(
+    '/my',
+    verifyToken,
+    authorizeRoles('Member'),
+    reservationController.getMemberReservations
+);
+router.get(
+    '/details',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian'),
+    reservationController.getReservationDetails
+);
+router.get(
+    '/:id',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian'),
+    reservationController.getReservationById
+);
+router.put(
+    '/cancel/:id',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian', 'Member'),
+    reservationController.cancelReservation
+);
+module.exports = router;

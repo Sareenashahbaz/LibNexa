@@ -1,0 +1,92 @@
+import api from "./api";
+
+const memberPortalService = {
+  getProfile: async () => {
+    const response = await api.get("/members/me");
+    return response.data;
+  },
+
+  updateProfile: async (data) => {
+    const response = await api.put(
+      "/members/profile",
+      data
+    );
+
+    return response.data;
+  },
+
+  uploadProfileImage: async (formData) => {
+    const response = await api.post(
+      "/auth/profile/image",
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return response.data;
+  },
+
+  changePassword: async (data) => {
+    const response = await api.post(
+      "/auth/change-password",
+      data
+    );
+
+    return response.data;
+  },
+
+  getBorrowedBooks: async () => {
+    const response = await api.get(
+      "/transactions/my"
+    );
+
+    return response.data;
+  },
+
+  getReservations: async () => {
+    const response = await api.get(
+      "/reservations/my"
+    );
+
+    return response.data;
+  },
+
+  getFines: async () => {
+    const response = await api.get(
+      "/fines/my"
+    );
+
+    return response.data;
+  },
+
+  borrowBook: async (data) => {
+    const response = await api.post(
+      "/transactions/issue",
+      data
+    );
+
+    return response.data;
+  },
+
+  reserveBook: async (data) => {
+    const response = await api.post(
+      "/reservations",
+      data
+    );
+
+    return response.data;
+  },
+
+  getPayments: async () => {
+    const response = await api.get(
+      "/api/payments/my"
+    );
+
+    return response.data;
+  },
+};
+
+export default memberPortalService;

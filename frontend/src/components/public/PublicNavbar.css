@@ -1,0 +1,174 @@
+.public-navbar {
+  width: 100%;
+  height: 72px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf3;
+  position: relative;
+  z-index: 100;
+}
+
+.public-navbar__container {
+  width: min(1200px, calc(100% - 48px));
+  height: 72px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* ========================================
+   LIBNEXA BRAND
+   ======================================== */
+
+.public-navbar__brand {
+  width: 145px;
+  height: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  overflow: hidden;
+  flex-shrink: 0;
+
+  text-decoration: none;
+}
+
+.public-navbar__logo {
+  display: block;
+
+  width: 145px;
+  height: 64px;
+
+  object-fit: contain;
+  object-position: center;
+}
+
+/* ========================================
+   NAVIGATION
+   ======================================== */
+
+.public-navbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-left: 25px;
+}
+
+.public-navbar__link {
+  position: relative;
+
+  color: #52606d;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  padding: 26px 0;
+
+  transition: color 0.2s ease;
+}
+
+.public-navbar__link:hover {
+  color: #123c69;
+}
+
+/* ========================================
+   ACCOUNT ACTIONS
+   ======================================== */
+
+.public-navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.public-navbar__login {
+  color: #243b53;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  transition: color 0.2s ease;
+}
+
+.public-navbar__login:hover {
+  color: #123c69;
+}
+
+.public-navbar__signup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 40px;
+  padding: 0 17px;
+
+  border-radius: 8px;
+
+  background: #123c69;
+  color: #ffffff;
+
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.public-navbar__signup:hover {
+  background: #0b3158;
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 800px) {
+  .public-navbar__container {
+    width: min(100% - 32px, 1200px);
+  }
+
+  .public-navbar__nav {
+    display: none;
+  }
+
+  .public-navbar__actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .public-navbar__container {
+    width: calc(100% - 24px);
+  }
+
+  .public-navbar__brand {
+    width: 115px;
+    height: 58px;
+  }
+
+  .public-navbar__logo {
+    width: 115px;
+    height: 58px;
+  }
+
+  .public-navbar__login {
+    display: none;
+  }
+
+  .public-navbar__signup {
+    min-height: 38px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+}
