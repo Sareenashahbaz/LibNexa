@@ -7,6 +7,7 @@ const authController = require('../controllers/authController');
 
 const verifyToken =
     require('../middleware/authMiddleware');
+const uploadProfileImage = require('../middleware/uploadMiddleware');
 
 
 // ==========================================
@@ -26,13 +27,32 @@ router.post(
 
 
 // ==========================================
-// CHANGE PASSWORD
+// CHANGE PASSWORD & PROFILE
 // ==========================================
 
 router.post(
     '/change-password',
     verifyToken,
     authController.changePassword
+);
+
+router.get(
+    '/profile',
+    verifyToken,
+    authController.getProfile
+);
+
+router.put(
+    '/profile',
+    verifyToken,
+    authController.updateProfile
+);
+
+router.post(
+    '/profile/image',
+    verifyToken,
+    uploadProfileImage.single('profile_image'),
+    authController.uploadProfileImage
 );
 
 

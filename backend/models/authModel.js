@@ -150,6 +150,66 @@ const updatePassword = (
 
 
 // ==========================================
+// GET USER PROFILE (WITH MEMBER DATA IF ANY)
+// ==========================================
+const getUserProfile = (user_id, callback) => {
+    const sql = `
+        SELECT u.user_id, u.username, u.role, m.member_id, m.full_name, m.email, m.phone, m.address, m.profile_image
+        FROM users u
+        LEFT JOIN members m ON u.user_id = m.user_id
+        WHERE u.user_id = ?
+    `;
+    db.query(sql, [user_id], callback);
+};
+
+// ==========================================
+// UPDATE USER PROFILE
+// ==========================================
+const updateUserProfile = (user_id, profileData, callback) => {
+    const { username, full_name, email, phone, address } = profileData;
+    const safeEmail = email && email.trim() !== "" ? email.trim() : null;
+
+    const sqlUser = `UPDATE users SET username = ? WHERE user_id = ?`;
+    db.query(sqlUser, [username, user_id], (err, resUser) => {
+        if (err) return callback(err);
+
+        // Check if member profile exists
+        const checkMemberSql = `SELECT member_id FROM members WHERE user_id = ?`;
+        db.query(checkMemberSql, [user_id], (err, memberRows) => {
+            if (err) return callback(err);
+
+            if (memberRows.length > 0) {
+                const sqlMember = `
+                    UPDATE members
+                    SET full_name = ?, email = ?, phone = ?, address = ?
+                    WHERE user_id = ?
+                `;
+                db.query(sqlMember, [full_name || username, safeEmail, phone || null, address || null, user_id], callback);
+            } else if (full_name || safeEmail) {
+                const sqlInsertMember = `
+                    INSERT INTO members (user_id, full_name, email, phone, address, membership_date)
+                    VALUES (?, ?, ?, ?, ?, CURDATE())
+                `;
+                db.query(sqlInsertMember, [user_id, full_name || username, safeEmail, phone || null, address || null], callback);
+            } else {
+                callback(null, resUser);
+            }
+        });
+    });
+};
+
+const updateUserProfileImage = (userId, imagePath, callback) => {
+    const sql = `
+        INSERT INTO members (user_id, full_name, membership_date, profile_image)
+        SELECT user_id, username, CURDATE(), ?
+        FROM users
+        WHERE user_id = ?
+        ON DUPLICATE KEY UPDATE profile_image = VALUES(profile_image)
+    `;
+    db.query(sql, [imagePath, userId], callback);
+};
+
+// ==========================================
 // EXPORT
 // ==========================================
 
@@ -163,7 +223,14 @@ module.exports = {
 
     getUserById,
 
-    updatePassword
+    updatePassword,
+
+    getUserProfile,
+
+    updateUserProfile,
+
+    updateUserProfileImage
 
 };
+
 

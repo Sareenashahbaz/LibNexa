@@ -284,7 +284,7 @@ export default function Settings() {
     },
     {
       key: "rules",
-      icon: "📚",
+      icon: "📃",
       title: "Library Rules",
       description: "Configure borrowing limits, due dates, fine policies, and circulation rules.",
       status: `Limit: ${settings.max_borrow_limit} | ${settings.daily_fine_rate} ${settings.system_currency}/day`,
@@ -316,7 +316,7 @@ export default function Settings() {
     },
     {
       key: "preferences",
-      icon: "⚙️",
+      icon: "🖥️",
       title: "System Preferences",
       description: "Manage application behavior and administrative preferences.",
       status: settings.maintenance_mode === "true"

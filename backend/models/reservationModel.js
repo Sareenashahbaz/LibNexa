@@ -11,6 +11,16 @@ const reserveBook = (member_id, book_id, callback) => {
     db.query(query, [member_id, book_id], callback);
 };
 
+const expirePendingReservations = (expiryDays, callback) => {
+    const query = `
+        UPDATE reservations
+        SET status = 'Cancelled'
+        WHERE status = 'Pending'
+          AND reservation_date < DATE_SUB(NOW(), INTERVAL ? DAY)
+    `;
+    db.query(query, [expiryDays], callback);
+};
+
 const checkMemberExists = (member_id, callback) => {
 
     const query =
@@ -116,20 +126,30 @@ const getReservationById = (
     );
 };
 const getReservationsByMember = (memberId, callback) => {
+
     const sql = `
         SELECT
             r.reservation_id,
             m.full_name,
+            b.book_id,
             b.title,
+            b.cover_image,
             r.reservation_date,
             r.status
         FROM reservations r
-        JOIN members m ON r.member_id = m.member_id
-        JOIN books b ON r.book_id = b.book_id
+        JOIN members m
+            ON r.member_id = m.member_id
+        JOIN books b
+            ON r.book_id = b.book_id
         WHERE r.member_id = ?
         ORDER BY r.reservation_date DESC
     `;
-    db.query(sql, [memberId], callback);
+
+    db.query(
+        sql,
+        [memberId],
+        callback
+    );
 };
 const getMemberByUserId = (user_id, callback) => {
 
@@ -147,6 +167,7 @@ const getMemberByUserId = (user_id, callback) => {
 };
 module.exports = {
     reserveBook,
+    expirePendingReservations,
     checkMemberExists,
     checkBookExists,
     checkBookAvailability,

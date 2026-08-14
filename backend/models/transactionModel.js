@@ -9,6 +9,14 @@ const getMemberById = (memberId, callback) => {
 
     db.query(sql, [memberId], callback);
 };
+const countActiveLoansByMember = (memberId, callback) => {
+    const sql = `
+        SELECT COUNT(*) AS active_loans
+        FROM transactions
+        WHERE member_id = ? AND status IN ('Issued', 'Overdue')
+    `;
+    db.query(sql, [memberId], callback);
+};
 const getBookById = (bookId, callback) => {
     const sql = `
         SELECT *
@@ -147,23 +155,44 @@ const getBooksDueTomorrow = (callback) => {
     db.query(sql, callback);
 };
   const getTransactionsByMember = (memberId, callback) => {
+
     const sql = `
         SELECT
             bt.transaction_id,
+
             m.full_name,
+
+            b.book_id,
             b.title,
+            b.author,
+            b.category,
+            b.cover_image,
+
             bt.issue_date,
             bt.due_date,
             bt.return_date,
             bt.status
+
         FROM transactions bt
-        JOIN members m ON bt.member_id = m.member_id
-        JOIN books b ON bt.book_id = b.book_id
+
+        JOIN members m
+            ON bt.member_id = m.member_id
+
+        JOIN books b
+            ON bt.book_id = b.book_id
+
         WHERE bt.member_id = ?
+
         ORDER BY bt.issue_date DESC
     `;
-    db.query(sql, [memberId], callback);
-}; 
+
+    db.query(
+        sql,
+        [memberId],
+        callback
+    );
+
+};
 const getMemberByUserId = (user_id, callback) => {
 
     const sql = `
@@ -181,6 +210,7 @@ const getMemberByUserId = (user_id, callback) => {
 
 module.exports = {
     getMemberById,
+    countActiveLoansByMember,
     getBookById,
     checkBookAvailability,
     issueBook,

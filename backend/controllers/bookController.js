@@ -27,7 +27,12 @@ const getBookById = (req, res) => {
     });
 };
 const addBook = (req, res) => {
-    const bookData = req.body;
+    const bookData = {
+        ...req.body,
+        cover_image: req.file
+            ? `/uploads/books/${req.file.filename}`
+            : null
+    };
 
     Book.addBook(bookData, (err, result) => {
         if (err) {
@@ -39,13 +44,21 @@ const addBook = (req, res) => {
 
         res.status(201).json({
             message: "Book added successfully",
-            book_id: result.insertId
+            book_id: result.insertId,
+            cover_image: bookData.cover_image
         });
     });
 };
 const updateBook = (req, res) => {
     const id = req.params.id;
-    const bookData = req.body;
+
+    const bookData = {
+        ...req.body
+    };
+
+    if (req.file) {
+        bookData.cover_image = `/uploads/books/${req.file.filename}`;
+    }
 
     Book.updateBook(id, bookData, (err, result) => {
         if (err) {
@@ -62,7 +75,8 @@ const updateBook = (req, res) => {
         }
 
         res.status(200).json({
-            message: "Book updated successfully"
+            message: "Book updated successfully",
+            cover_image: bookData.cover_image || null
         });
     });
 };

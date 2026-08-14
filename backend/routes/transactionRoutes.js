@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const verifyToken = require('../middleware/authMiddleware');
 const authorizeRoles = require('../middleware/roleMiddleware');
+const loadCirculationSettings = require('../middleware/circulationSettingsMiddleware');
 
 const transactionController = require('../controllers/transactionController');
 
@@ -9,6 +10,7 @@ router.post(
     '/issue',
     verifyToken,
     authorizeRoles('Admin', 'Librarian', 'Member'),
+    loadCirculationSettings,
     transactionController.issueBook
 );
 router.get(

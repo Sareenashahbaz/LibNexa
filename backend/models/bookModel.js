@@ -16,15 +16,27 @@ const addBook = (bookData, callback) => {
         publisher,
         publication_year,
         total_copies,
-        shelf_location
+        shelf_location,
+        cover_image
     } = bookData;
 
     const available_copies = total_copies;
 
     const sql = `
-        INSERT INTO books 
-        (isbn, title, author, category, publisher, publication_year, total_copies, available_copies, shelf_location)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO books
+        (
+            isbn,
+            title,
+            author,
+            category,
+            publisher,
+            publication_year,
+            total_copies,
+            available_copies,
+            shelf_location,
+            cover_image
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     db.query(
@@ -38,7 +50,8 @@ const addBook = (bookData, callback) => {
             publication_year,
             total_copies,
             available_copies,
-            shelf_location
+            shelf_location,
+            cover_image || null
         ],
         callback
     );
@@ -53,7 +66,8 @@ const updateBook = (id, bookData, callback) => {
         publication_year,
         total_copies,
         available_copies,
-        shelf_location
+        shelf_location,
+        cover_image
     } = bookData;
 
     const sql = `
@@ -67,7 +81,8 @@ const updateBook = (id, bookData, callback) => {
             publication_year = ?,
             total_copies = ?,
             available_copies = COALESCE(?, available_copies),
-            shelf_location = ?
+            shelf_location = ?,
+            cover_image = COALESCE(?, cover_image)
         WHERE book_id = ?
     `;
 
@@ -83,6 +98,7 @@ const updateBook = (id, bookData, callback) => {
             total_copies,
             available_copies ?? null,
             shelf_location,
+            cover_image || null,
             id
         ],
         callback

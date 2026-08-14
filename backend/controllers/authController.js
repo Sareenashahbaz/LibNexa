@@ -13,6 +13,16 @@ const register = (req, res) => {
         address
     } = req.body;
 
+    if (!username?.trim() || !password || !full_name?.trim() || !email?.trim()) {
+        return res.status(400).json({ message: 'Full name, username, email, and password are required.' });
+    }
+    if (password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters long.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+
     Auth.findUserByUsername(username, (err, users) => {
 
         if (err) {
@@ -359,12 +369,80 @@ const changePassword = (req, res) => {
 
 };
 
+const getProfile = (req, res) => {
+    const user_id = req.user.user_id;
+    Auth.getUserProfile(user_id, (err, results) => {
+        if (err) {
+            console.error("Profile fetch error:", err);
+            return res.status(500).json({ message: "Unable to fetch user profile" });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({ message: "User profile not found" });
+        }
+        res.status(200).json({
+            message: "Profile fetched successfully",
+            profile: results[0]
+        });
+    });
+};
 
+const updateProfile = (req, res) => {
+    const user_id = req.user.user_id;
+    const profileData = req.body;
 
+    if (!profileData || typeof profileData.username !== 'string' || !profileData.username.trim()) {
+        return res.status(400).json({ message: 'Username is required.' });
+    }
+    if (profileData.username.trim().length > 100) {
+        return res.status(400).json({ message: 'Username must be 100 characters or fewer.' });
+    }
+    if (profileData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileData.email.trim())) {
+        return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
 
+    profileData.username = profileData.username.trim();
+
+    Auth.updateUserProfile(user_id, profileData, (err, result) => {
+        if (err) {
+            console.error("Profile update error:", err);
+            if (err.code === 'ER_DUP_ENTRY') {
+                return res.status(409).json({ message: 'That username or email address is already in use.' });
+            }
+            return res.status(500).json({ message: "Unable to update profile" });
+        }
+        res.status(200).json({
+            message: "Profile updated successfully",
+            profile: { ...profileData, user_id }
+        });
+    });
+};
+
+const uploadProfileImage = (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ message: 'Please select a JPG, PNG, or WebP image.' });
+    }
+
+    const imagePath = `/uploads/profiles/${req.file.filename}`;
+    Auth.updateUserProfileImage(req.user.user_id, imagePath, (err, result) => {
+        if (err) {
+            console.error('Profile image update error:', err);
+            return res.status(500).json({ message: 'Unable to save profile image.' });
+        }
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'User account not found.' });
+        }
+        return res.status(200).json({
+            message: 'Profile image uploaded successfully.',
+            profile_image: imagePath
+        });
+    });
+};
 
 module.exports = {
     register,
     login,
-    changePassword
+    changePassword,
+    getProfile,
+    updateProfile,
+    uploadProfileImage
 };

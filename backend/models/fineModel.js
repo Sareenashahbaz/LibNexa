@@ -39,44 +39,49 @@ const Fine = {
 
     },
 
+getFinesByMember: (memberId, callback) => {
 
-    getFinesByMember: (memberId, callback) => {
+    const sql = `
 
-        const sql = `
+        SELECT
 
-            SELECT
+            f.fine_id,
 
-                f.fine_id,
-                b.title,
-                t.issue_date,
-                t.due_date,
-                t.return_date,
-                f.fine_amount,
-                f.paid_status,
-                f.created_at
+            b.book_id,
+            b.title,
+            b.author,
+            b.category,
+            b.cover_image,
 
-            FROM fines f
+            t.issue_date,
+            t.due_date,
+            t.return_date,
 
-            JOIN transactions t
+            f.fine_amount,
+            f.paid_status,
+            f.created_at
+
+        FROM fines f
+
+        JOIN transactions t
             ON f.transaction_id = t.transaction_id
 
-            JOIN books b
+        JOIN books b
             ON t.book_id = b.book_id
 
-            WHERE t.member_id = ?
+        WHERE t.member_id = ?
 
-            ORDER BY f.created_at DESC
+        ORDER BY f.created_at DESC
 
-        `;
+    `;
 
+    db.query(
+        sql,
+        [memberId],
+        callback
+    );
 
-        db.query(
-            sql,
-            [memberId],
-            callback
-        );
-
-    },
+},
 
 
     markFinePaid: (fine_id, callback) => {

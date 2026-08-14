@@ -2,7 +2,13 @@ const transactionModel = require('../models/transactionModel');
 const Fine = require('../models/fineModel');
 const { sendEmail } = require('../services/emailService');
 const issueBook = (req, res) => {
-    const { member_id, book_id, due_date } = req.body;
+    const { member_id, book_id } = req.body;
+    const maxBorrowLimit = Number(req.systemSettings?.max_borrow_limit || 5);
+    const loanPeriodDays = Number(req.systemSettings?.loan_period_days || 14);
+
+    if (!Number.isInteger(maxBorrowLimit) || maxBorrowLimit < 1 || !Number.isInteger(loanPeriodDays) || loanPeriodDays < 1) {
+        return res.status(500).json({ message: 'Library loan settings are invalid. Please contact an administrator.' });
+    }
 
     transactionModel.getMemberById(member_id, (err, member) => {
         if (err) {
@@ -17,6 +23,17 @@ const issueBook = (req, res) => {
                 message: "Member not found"
             });
         }
+
+        transactionModel.countActiveLoansByMember(member_id, (err, loanRows) => {
+            if (err) {
+                return res.status(500).json({ message: 'Database error', error: err });
+            }
+
+            if (loanRows[0].active_loans >= maxBorrowLimit) {
+                return res.status(400).json({
+                    message: `This member has reached the ${maxBorrowLimit}-book borrowing limit.`
+                });
+            }
 
         transactionModel.getBookById(book_id, (err, book) => {
             if (err) {
@@ -50,10 +67,13 @@ const issueBook = (req, res) => {
                     });
                 }
 
+                const dueDate = new Date();
+                dueDate.setDate(dueDate.getDate() + loanPeriodDays);
+
                 transactionModel.issueBook(
                     member_id,
                     book_id,
-                    due_date,
+                    dueDate.toISOString().slice(0, 10),
                     (err, result) => {
                         if (err) {
                             return res.status(500).json({
@@ -78,6 +98,7 @@ const issueBook = (req, res) => {
                     }
                 );
             });
+        });
         });
     });
 };
@@ -126,9 +147,16 @@ const overdueDays = Math.floor(
     timeDifference / (1000 * 60 * 60 * 24)
 );
 
-const fineAmount = overdueDays > 0
-    ? overdueDays * 50
-    : 0;
+const Settings = require('../models/settingsModel');
+
+Settings.getSettingByKey('daily_fine_rate', (err, settingRows) => {
+    const dailyFineRate = (settingRows && settingRows.length > 0 && !isNaN(settingRows[0].setting_value)) 
+        ? parseFloat(settingRows[0].setting_value) 
+        : 50;
+
+    const fineAmount = overdueDays > 0
+        ? overdueDays * dailyFineRate
+        : 0;
 if (fineAmount > 0) {
 
     Fine.createFine(
@@ -152,10 +180,18 @@ if (fineAmount > 0) {
 
                             const member = details[0];
 
-                            await sendEmail(
-                                member.email,
-                                'Library Fine Notification',
-                                `Hello ${member.full_name},
+                            Settings.getSettingByKey('email_fine_alerts', async (settingsError, settingsRows) => {
+                                if (settingsError) {
+                                    console.error('Unable to read fine-email preference:', settingsError);
+                                    return;
+                                }
+
+                                if (settingsRows[0]?.setting_value === 'false') return;
+
+                                await sendEmail(
+                                    member.email,
+                                    'Library Fine Notification',
+                                    `Hello ${member.full_name},
 
 A fine has been generated on your account.
 
@@ -163,11 +199,10 @@ Book: ${member.title}
 Fine Amount: Rs. ${fineAmount}
 
 Please clear the fine at your earliest convenience.`
-                            );
+                                );
 
-                            console.log(
-                                'Fine notification email sent'
-                            );
+                                console.log('Fine notification email sent');
+                            });
                         }
                     }
                 );
@@ -212,7 +247,8 @@ transactionModel.updateReturnBook(
     }
 );
         });
-    };
+    });
+};
 
 const getMemberTransactions = (req, res) => {
 

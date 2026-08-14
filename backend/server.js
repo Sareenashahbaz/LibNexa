@@ -24,6 +24,9 @@ const { startReminderJob } = require('./jobs/reminderJob');
 const intelligenceRoutes = require('./routes/intelligenceRoutes');
 const paymentRoutes = require("./routes/paymentRoutes");
 
+const settingsRoutes = require('./routes/settingsRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -43,6 +46,8 @@ app.use("/reports", reportRoutes);
 app.use('/email', emailRoutes);
 app.use('/intelligence', intelligenceRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use('/settings', settingsRoutes);
+app.use('/notifications', notificationRoutes);
 app.use(
     '/uploads',
     express.static(
