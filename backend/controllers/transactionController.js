@@ -118,6 +118,26 @@ const getAllTransactions = (req, res) => {
     });
 
 };
+const getRecentTransactions = (req, res) => {
+
+    transactionModel.getRecentTransactions((err, transactions) => {
+
+        if (err) {
+            return res.status(500).json({
+                message: "Error fetching recent transactions",
+                error: err
+            });
+        }
+
+        res.status(200).json({
+            message: "Recent transactions retrieved successfully",
+            count: transactions.length,
+            transactions
+        });
+
+    });
+
+};
 const returnBook = (req, res) => {
 
     const transactionId = req.params.id;
@@ -309,5 +329,6 @@ module.exports = {
     getAllTransactions,
     returnBook,
     getMemberTransactions,
-    getMemberByUserId
+    getMemberByUserId,
+    getRecentTransactions
 };

@@ -23,6 +23,7 @@ const emailRoutes = require('./routes/emailRoutes');
 const { startReminderJob } = require('./jobs/reminderJob');
 const intelligenceRoutes = require('./routes/intelligenceRoutes');
 const paymentRoutes = require("./routes/paymentRoutes");
+const librarianDashboardRoutes = require("./routes/librarianDashboardRoutes");
 
 const settingsRoutes = require('./routes/settingsRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
@@ -54,7 +55,7 @@ app.use(
         path.join(__dirname, 'uploads')
     )
 );
-
+app.use("/librarian-dashboard", librarianDashboardRoutes);
 
 // Server
 app.listen(process.env.PORT, () => {

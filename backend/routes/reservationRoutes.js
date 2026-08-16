@@ -35,6 +35,12 @@ router.get(
     reservationController.getReservationDetails
 );
 router.get(
+    '/pending',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian'),
+    reservationController.getPendingReservations
+);
+router.get(
     '/:id',
     verifyToken,
     authorizeRoles('Admin', 'Librarian'),

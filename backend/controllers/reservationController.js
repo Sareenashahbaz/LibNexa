@@ -261,6 +261,28 @@ const getReservationDetails = (req, res) => {
         }
     );
 };
+const getPendingReservations = (req, res) => {
+
+    reservationModel.getPendingReservations(
+        (err, results) => {
+
+            if (err) {
+                return res.status(500).json({
+                    message: "Error fetching pending reservations",
+                    error: err
+                });
+            }
+
+            res.status(200).json({
+                message: "Pending reservations retrieved successfully",
+                count: results.length,
+                reservations: results
+            });
+
+        }
+    );
+
+};
 const cancelReservation = (req, res) => {
 
     const { id } = req.params;
@@ -385,6 +407,7 @@ module.exports = {
     getReservationDetails,
     cancelReservation,
     getReservationById,
-    getMemberReservations
+    getMemberReservations,
+    getPendingReservations
     
 };

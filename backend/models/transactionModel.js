@@ -86,6 +86,28 @@ const getAllTransactions = (callback) => {
 
     db.query(sql, callback);
 };
+const getRecentTransactions = (callback) => {
+
+    const sql = `
+        SELECT
+            bt.transaction_id,
+            m.full_name,
+            b.title,
+            bt.issue_date,
+            bt.due_date,
+            bt.return_date,
+            bt.status
+        FROM transactions bt
+        JOIN members m
+            ON bt.member_id = m.member_id
+        JOIN books b
+            ON bt.book_id = b.book_id
+        ORDER BY bt.transaction_id DESC
+        LIMIT 5
+    `;
+
+    db.query(sql, callback);
+};
 const getTransactionById = (transactionId, callback) => {
 
     const sql = `
@@ -222,5 +244,6 @@ module.exports = {
     getTransactionDetails,
     getBooksDueTomorrow,
     getTransactionsByMember,
-    getMemberByUserId
+    getMemberByUserId,
+    getRecentTransactions
 };

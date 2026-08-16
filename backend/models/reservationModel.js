@@ -91,6 +91,27 @@ const getReservationDetails = (callback) => {
 
     db.query(query, callback);
 };
+const getPendingReservations = (callback) => {
+
+    const query = `
+        SELECT
+            r.reservation_id,
+            m.full_name,
+            b.title,
+            r.reservation_date,
+            r.status
+        FROM reservations r
+        JOIN members m
+            ON r.member_id = m.member_id
+        JOIN books b
+            ON r.book_id = b.book_id
+        WHERE r.status = 'Pending'
+        ORDER BY r.reservation_date ASC
+        LIMIT 5
+    `;
+
+    db.query(query, callback);
+};
 const cancelReservation = (
     reservation_id,
     callback
@@ -177,5 +198,6 @@ module.exports = {
     cancelReservation,
     getReservationById,
     getReservationsByMember,
-    getMemberByUserId
+    getMemberByUserId,
+    getPendingReservations
 };

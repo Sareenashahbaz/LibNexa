@@ -20,6 +20,12 @@ router.get(
     transactionController.getAllTransactions
 );
 router.get(
+    '/recent',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian'),
+    transactionController.getRecentTransactions
+);
+router.get(
     '/my',
     verifyToken,
     authorizeRoles('Member'),
