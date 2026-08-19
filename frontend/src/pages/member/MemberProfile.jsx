@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import {
     FaCheckCircle,
@@ -21,7 +20,18 @@ import "./MemberProfile.css";
 function MemberProfile() {
 
     const fileInputRef = useRef(null);
-    const { profile, loading, error: profileError, refreshProfile } = useMemberProfile();
+
+    const {
+        profile,
+        loading,
+        error: profileError,
+        refreshProfile
+    } = useMemberProfile();
+
+
+    // ==========================================
+    // PROFILE FORM
+    // ==========================================
 
     const [formData, setFormData] = useState({
         full_name: "",
@@ -30,30 +40,67 @@ function MemberProfile() {
         address: ""
     });
 
+
+    // ==========================================
+    // PASSWORD
+    // ==========================================
+
     const [passwordData, setPasswordData] = useState({
         currentPassword: "",
         newPassword: "",
         confirmPassword: ""
     });
 
-    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-    const [showNewPassword, setShowNewPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [showCurrentPassword, setShowCurrentPassword] =
+        useState(false);
+
+    const [showNewPassword, setShowNewPassword] =
+        useState(false);
+
+    const [showConfirmPassword, setShowConfirmPassword] =
+        useState(false);
+
+
+    // ==========================================
+    // UI STATE
+    // ==========================================
 
     const [saving, setSaving] = useState(false);
+
     const [uploading, setUploading] = useState(false);
-    const [changingPassword, setChangingPassword] = useState(false);
+
+    const [changingPassword, setChangingPassword] =
+        useState(false);
 
     const [editing, setEditing] = useState(false);
 
     const [error, setError] = useState("");
+
     const [success, setSuccess] = useState("");
 
-    const [passwordError, setPasswordError] = useState("");
-    const [passwordSuccess, setPasswordSuccess] = useState("");
+    const [passwordError, setPasswordError] =
+        useState("");
 
+    const [passwordSuccess, setPasswordSuccess] =
+        useState("");
+
+
+    // ==========================================
+    // APPEARANCE
+    // ==========================================
+
+    const [theme, setTheme] = useState(
+        localStorage.getItem("app_theme_Member") ||
+        "Light Mode"
+    );
+
+
+    // ==========================================
+    // LOAD PROFILE DATA
+    // ==========================================
 
     useEffect(() => {
+
         if (!profile) {
             return;
         }
@@ -64,7 +111,148 @@ function MemberProfile() {
             phone: profile.phone || "",
             address: profile.address || ""
         });
+
     }, [profile]);
+
+
+    // ==========================================
+    // APPLY THEME
+    // ==========================================
+
+    const applyTheme = (selectedTheme) => {
+
+        const root =
+            document.documentElement;
+
+
+        // --------------------------------------
+        // DARK MODE
+        // --------------------------------------
+
+        if (selectedTheme === "Dark Mode") {
+
+            root.classList.add("dark-theme");
+
+            return;
+        }
+
+
+        // --------------------------------------
+        // SYSTEM DEFAULT
+        // --------------------------------------
+
+        if (
+            selectedTheme ===
+            "System Default"
+        ) {
+
+            const prefersDark =
+                window.matchMedia &&
+                window.matchMedia(
+                    "(prefers-color-scheme: dark)"
+                ).matches;
+
+            root.classList.toggle(
+                "dark-theme",
+                prefersDark
+            );
+
+            return;
+        }
+
+
+        // --------------------------------------
+        // LIGHT MODE
+        // --------------------------------------
+
+        root.classList.remove(
+            "dark-theme"
+        );
+
+    };
+
+
+    // ==========================================
+    // INITIALIZE THEME
+    // ==========================================
+
+    useEffect(() => {
+
+        const savedTheme =
+            localStorage.getItem(
+                "app_theme_Member"
+            ) || "Light Mode";
+
+        setTheme(savedTheme);
+
+        applyTheme(savedTheme);
+
+    }, []);
+
+
+    // ==========================================
+    // SYSTEM THEME LISTENER
+    // ==========================================
+
+    useEffect(() => {
+
+        if (theme !== "System Default") {
+            return;
+        }
+
+        const mediaQuery =
+            window.matchMedia(
+                "(prefers-color-scheme: dark)"
+            );
+
+
+        const handleSystemThemeChange =
+            (event) => {
+
+                document.documentElement.classList.toggle(
+                    "dark-theme",
+                    event.matches
+                );
+
+            };
+
+
+        mediaQuery.addEventListener(
+            "change",
+            handleSystemThemeChange
+        );
+
+
+        return () => {
+
+            mediaQuery.removeEventListener(
+                "change",
+                handleSystemThemeChange
+            );
+
+        };
+
+    }, [theme]);
+
+
+    // ==========================================
+    // CHANGE THEME
+    // ==========================================
+
+    const handleThemeChange = (
+        selectedTheme
+    ) => {
+
+        setTheme(selectedTheme);
+
+        localStorage.setItem(
+            "app_theme_Member",
+            selectedTheme
+        );
+
+        applyTheme(selectedTheme);
+
+    };
 
 
     // ==========================================
@@ -73,7 +261,10 @@ function MemberProfile() {
 
     const handleChange = (event) => {
 
-        const { name, value } = event.target;
+        const {
+            name,
+            value
+        } = event.target;
 
         setFormData((previous) => ({
             ...previous,
@@ -92,6 +283,7 @@ function MemberProfile() {
         try {
 
             setSaving(true);
+
             setError("");
             setSuccess("");
 
@@ -99,7 +291,9 @@ function MemberProfile() {
                 formData
             );
 
-            await refreshProfile({ silent: true });
+            await refreshProfile({
+                silent: true
+            });
 
             setEditing(false);
 
@@ -139,13 +333,21 @@ function MemberProfile() {
         }
 
         setFormData({
-            full_name: profile.full_name || "",
-            email: profile.email || "",
-            phone: profile.phone || "",
-            address: profile.address || ""
+            full_name:
+                profile.full_name || "",
+
+            email:
+                profile.email || "",
+
+            phone:
+                profile.phone || "",
+
+            address:
+                profile.address || ""
         });
 
         setEditing(false);
+
         setError("");
         setSuccess("");
 
@@ -156,9 +358,12 @@ function MemberProfile() {
     // PROFILE IMAGE
     // ==========================================
 
-    const handleImageSelect = async (event) => {
+    const handleImageSelect = async (
+        event
+    ) => {
 
-        const file = event.target.files?.[0];
+        const file =
+            event.target.files?.[0];
 
         if (!file) {
             return;
@@ -167,10 +372,12 @@ function MemberProfile() {
         try {
 
             setUploading(true);
+
             setError("");
             setSuccess("");
 
-            const imageFormData = new FormData();
+            const imageFormData =
+                new FormData();
 
             imageFormData.append(
                 "profile_image",
@@ -181,7 +388,9 @@ function MemberProfile() {
                 imageFormData
             );
 
-            await refreshProfile({ silent: true });
+            await refreshProfile({
+                silent: true
+            });
 
             setSuccess(
                 "Your profile picture has been updated successfully."
@@ -205,7 +414,10 @@ function MemberProfile() {
             setUploading(false);
 
             if (fileInputRef.current) {
-                fileInputRef.current.value = "";
+
+                fileInputRef.current.value =
+                    "";
+
             }
 
         }
@@ -217,7 +429,9 @@ function MemberProfile() {
     // PASSWORD CHANGE
     // ==========================================
 
-    const handlePasswordChange = async (event) => {
+    const handlePasswordChange = async (
+        event
+    ) => {
 
         event.preventDefault();
 
@@ -231,7 +445,9 @@ function MemberProfile() {
         } = passwordData;
 
 
-        // Current password validation
+        // --------------------------------------
+        // CURRENT PASSWORD
+        // --------------------------------------
 
         if (!currentPassword) {
 
@@ -244,7 +460,9 @@ function MemberProfile() {
         }
 
 
-        // Minimum length
+        // --------------------------------------
+        // MINIMUM LENGTH
+        // --------------------------------------
 
         if (newPassword.length < 6) {
 
@@ -257,9 +475,14 @@ function MemberProfile() {
         }
 
 
-        // Current and new password
+        // --------------------------------------
+        // DIFFERENT PASSWORD
+        // --------------------------------------
 
-        if (currentPassword === newPassword) {
+        if (
+            currentPassword ===
+            newPassword
+        ) {
 
             setPasswordError(
                 "Your new password must be different from your current password."
@@ -270,9 +493,14 @@ function MemberProfile() {
         }
 
 
-        // Confirm password
+        // --------------------------------------
+        // CONFIRM PASSWORD
+        // --------------------------------------
 
-        if (newPassword !== confirmPassword) {
+        if (
+            newPassword !==
+            confirmPassword
+        ) {
 
             setPasswordError(
                 "The new password and confirmation password do not match."
@@ -288,10 +516,12 @@ function MemberProfile() {
             setChangingPassword(true);
 
             const response =
-                await memberPortalService.changePassword({
-                    currentPassword,
-                    newPassword
-                });
+                await memberPortalService.changePassword(
+                    {
+                        currentPassword,
+                        newPassword
+                    }
+                );
 
 
             setPasswordData({
@@ -305,7 +535,6 @@ function MemberProfile() {
                 response?.message ||
                 "Password changed successfully. Your account security settings have been updated."
             );
-
 
         } catch (error) {
 
@@ -332,14 +561,21 @@ function MemberProfile() {
     // PASSWORD INPUT
     // ==========================================
 
-    const handlePasswordInput = (event) => {
+    const handlePasswordInput = (
+        event
+    ) => {
 
-        const { name, value } = event.target;
+        const {
+            name,
+            value
+        } = event.target;
 
-        setPasswordData((previous) => ({
-            ...previous,
-            [name]: value
-        }));
+        setPasswordData(
+            (previous) => ({
+                ...previous,
+                [name]: value
+            })
+        );
 
         setPasswordError("");
         setPasswordSuccess("");
@@ -357,10 +593,12 @@ function MemberProfile() {
             passwordData.newPassword;
 
         if (!password) {
+
             return {
                 label: "",
                 level: 0
             };
+
         }
 
         let score = 0;
@@ -441,45 +679,82 @@ function MemberProfile() {
         passwordData.confirmPassword;
 
 
+    // ==========================================
+    // LOADING
+    // ==========================================
+
     if (loading) {
+
         return (
-            <Loader text="Loading your profile..." />
+            <Loader
+                text="Loading your profile..."
+            />
         );
+
     }
 
+
+    // ==========================================
+    // PROFILE ERROR
+    // ==========================================
+
     if (!profile) {
+
         return (
+
             <section className="resource-page">
+
                 <PageHeader
                     title="My Profile"
                     description="Manage your personal information and account security."
                 />
 
                 <Card>
+
                     <div className="profile-error">
+
                         <h3>
                             Unable to load profile
                         </h3>
 
                         <p>
-                            {profileError || "Something went wrong."}
+                            {profileError ||
+                                "Something went wrong."}
                         </p>
 
                         <button
                             className="profile-primary-btn"
-                            onClick={() => refreshProfile()}
+                            onClick={() =>
+                                refreshProfile()
+                            }
                         >
                             Try Again
                         </button>
+
                     </div>
+
                 </Card>
+
             </section>
+
         );
+
     }
 
-    const imageUrl =
-        getProfileImageUrl(profile?.profile_image);
 
+    // ==========================================
+    // PROFILE IMAGE URL
+    // ==========================================
+
+    const imageUrl =
+        getProfileImageUrl(
+            profile?.profile_image
+        );
+
+
+    // ==========================================
+    // RENDER
+    // ==========================================
 
     return (
 
@@ -491,12 +766,16 @@ function MemberProfile() {
             />
 
 
-            {/* GLOBAL ALERTS */}
+            {/* ==========================================
+                GLOBAL ALERTS
+            ========================================== */}
 
             {error && (
 
                 <div className="profile-alert profile-alert--error">
+
                     {error}
+
                 </div>
 
             )}
@@ -541,7 +820,8 @@ function MemberProfile() {
                                 <span>
                                     {profile.full_name
                                         ?.charAt(0)
-                                        ?.toUpperCase() || "M"}
+                                        ?.toUpperCase() ||
+                                        "M"}
                                 </span>
 
                             )}
@@ -554,7 +834,9 @@ function MemberProfile() {
                             type="file"
                             accept=".jpg,.jpeg,.png,.webp"
                             hidden
-                            onChange={handleImageSelect}
+                            onChange={
+                                handleImageSelect
+                            }
                         />
 
 
@@ -623,7 +905,8 @@ function MemberProfile() {
 
                                 <strong
                                     className={
-                                        profile.status === "Active"
+                                        profile.status ===
+                                        "Active"
                                             ? "status-active"
                                             : "status-inactive"
                                     }
@@ -692,9 +975,12 @@ function MemberProfile() {
                             type="button"
                             className="profile-primary-btn"
                             onClick={() => {
+
                                 setEditing(true);
+
                                 setError("");
                                 setSuccess("");
+
                             }}
                         >
                             Edit Profile
@@ -771,7 +1057,9 @@ function MemberProfile() {
 
                             <input
                                 type="text"
-                                value={profile.status || ""}
+                                value={
+                                    profile.status || ""
+                                }
                                 disabled
                             />
 
@@ -828,6 +1116,193 @@ function MemberProfile() {
                         </div>
 
                     )}
+
+                </div>
+
+            </Card>
+
+
+            {/* ==========================================
+                APPEARANCE
+            ========================================== */}
+
+            <Card>
+
+                <div className="settings-section-header">
+
+                    <div>
+
+                        <span className="profile-section-eyebrow">
+                            Appearance
+                        </span>
+
+                        <h2>
+                            Theme & Appearance
+                        </h2>
+
+                        <p>
+                            Customize how your LibNexa member workspace looks.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div className="appearance-options">
+
+
+                    {/* ======================================
+                        LIGHT
+                    ====================================== */}
+
+                    <button
+                        type="button"
+                        className={`appearance-option ${
+                            theme === "Light Mode"
+                                ? "appearance-option--active"
+                                : ""
+                        }`}
+                        onClick={() =>
+                            handleThemeChange(
+                                "Light Mode"
+                            )
+                        }
+                        aria-pressed={
+                            theme === "Light Mode"
+                        }
+                    >
+
+                        <div className="appearance-preview appearance-preview--light">
+
+                            <div className="preview-sidebar" />
+
+                            <div className="preview-content">
+
+                                <span />
+                                <span />
+                                <span />
+
+                            </div>
+
+                        </div>
+
+
+                        <div className="appearance-option-info">
+
+                            <strong>
+                                ☀️ Light
+                            </strong>
+
+                            <span>
+                                Use the standard light theme.
+                            </span>
+
+                        </div>
+
+                    </button>
+
+
+                    {/* ======================================
+                        DARK
+                    ====================================== */}
+
+                    <button
+                        type="button"
+                        className={`appearance-option ${
+                            theme === "Dark Mode"
+                                ? "appearance-option--active"
+                                : ""
+                        }`}
+                        onClick={() =>
+                            handleThemeChange(
+                                "Dark Mode"
+                            )
+                        }
+                        aria-pressed={
+                            theme === "Dark Mode"
+                        }
+                    >
+
+                        <div className="appearance-preview appearance-preview--dark">
+
+                            <div className="preview-sidebar" />
+
+                            <div className="preview-content">
+
+                                <span />
+                                <span />
+                                <span />
+
+                            </div>
+
+                        </div>
+
+
+                        <div className="appearance-option-info">
+
+                            <strong>
+                                🌙 Dark
+                            </strong>
+
+                            <span>
+                                Use a darker interface.
+                            </span>
+
+                        </div>
+
+                    </button>
+
+
+                    {/* ======================================
+                        SYSTEM
+                    ====================================== */}
+
+                    <button
+                        type="button"
+                        className={`appearance-option ${
+                            theme === "System Default"
+                                ? "appearance-option--active"
+                                : ""
+                        }`}
+                        onClick={() =>
+                            handleThemeChange(
+                                "System Default"
+                            )
+                        }
+                        aria-pressed={
+                            theme === "System Default"
+                        }
+                    >
+
+                        <div className="appearance-preview appearance-preview--system">
+
+                            <div className="preview-sidebar" />
+
+                            <div className="preview-content">
+
+                                <span />
+                                <span />
+                                <span />
+
+                            </div>
+
+                        </div>
+
+
+                        <div className="appearance-option-info">
+
+                            <strong>
+                                💻 System Default
+                            </strong>
+
+                            <span>
+                                Follow your device preference.
+                            </span>
+
+                        </div>
+
+                    </button>
 
                 </div>
 
@@ -957,7 +1432,9 @@ function MemberProfile() {
                                     value={
                                         passwordData.currentPassword
                                     }
-                                    onChange={handlePasswordInput}
+                                    onChange={
+                                        handlePasswordInput
+                                    }
                                     placeholder="Enter your current password"
                                     autoComplete="current-password"
                                 />
@@ -967,7 +1444,8 @@ function MemberProfile() {
                                     className="password-toggle"
                                     onClick={() =>
                                         setShowCurrentPassword(
-                                            previous => !previous
+                                            previous =>
+                                                !previous
                                         )
                                     }
                                     aria-label={
@@ -1008,7 +1486,9 @@ function MemberProfile() {
                                     value={
                                         passwordData.newPassword
                                     }
-                                    onChange={handlePasswordInput}
+                                    onChange={
+                                        handlePasswordInput
+                                    }
                                     placeholder="Create a new password"
                                     autoComplete="new-password"
                                 />
@@ -1018,7 +1498,8 @@ function MemberProfile() {
                                     className="password-toggle"
                                     onClick={() =>
                                         setShowNewPassword(
-                                            previous => !previous
+                                            previous =>
+                                                !previous
                                         )
                                     }
                                     aria-label={
@@ -1069,7 +1550,9 @@ function MemberProfile() {
                                             `password-strength-label strength-text-${passwordStrength.level}`
                                         }
                                     >
-                                        {passwordStrength.label}
+                                        {
+                                            passwordStrength.label
+                                        }
                                     </span>
 
                                 </div>
@@ -1099,7 +1582,9 @@ function MemberProfile() {
                                     value={
                                         passwordData.confirmPassword
                                     }
-                                    onChange={handlePasswordInput}
+                                    onChange={
+                                        handlePasswordInput
+                                    }
                                     placeholder="Re-enter your new password"
                                     autoComplete="new-password"
                                 />
@@ -1109,7 +1594,8 @@ function MemberProfile() {
                                     className="password-toggle"
                                     onClick={() =>
                                         setShowConfirmPassword(
-                                            previous => !previous
+                                            previous =>
+                                                !previous
                                         )
                                     }
                                     aria-label={
@@ -1213,7 +1699,9 @@ function MemberProfile() {
                         <button
                             type="submit"
                             className="profile-primary-btn password-submit-btn"
-                            disabled={changingPassword}
+                            disabled={
+                                changingPassword
+                            }
                         >
 
                             {changingPassword

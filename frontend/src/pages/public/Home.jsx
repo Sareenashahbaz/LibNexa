@@ -1,139 +1,374 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import {
+  FaArrowRight,
+  FaBook,
+  FaBookOpen,
+  FaChartLine,
+  FaSearch,
+  FaUsers,
+} from "react-icons/fa";
 
 import PublicNavbar from "../../components/public/PublicNavbar";
-import libnexaLogo from "../../assets/images/libnexa-logo.png";
-import bookService from "../../services/bookService";
+import PublicFooter from "../../components/public/PublicFooter";
 
 import "./Home.css";
 
 function Home() {
-  const navigate = useNavigate();
-
-  const [searchTerm, setSearchTerm] = useState("");
-  const [searching, setSearching] = useState(false);
-
-  const handleSearch = async (event) => {
-  event.preventDefault();
-
-  const keyword = searchTerm.trim();
-
-  if (!keyword) {
-    return;
-  }
-
-  try {
-    setSearching(true);
-
-    await bookService.search(keyword, "all");
-
-    navigate(`/catalogue?search=${encodeURIComponent(keyword)}`);
-  } catch (error) {
-    console.error("Homepage book search failed:", error);
-
-    navigate(`/catalogue?search=${encodeURIComponent(keyword)}`);
-  } finally {
-    setSearching(false);
-  }
-};
-
   return (
-    <div className="home-page">
+    <>
       <PublicNavbar />
 
-      <main className="home-hero">
-        <div className="home-hero__container">
+      <main className="home">
 
-          {/* Hero Content */}
-          <section className="home-hero__content">
+        {/* ========================================
+            HERO SECTION
+        ======================================== */}
 
-            <span className="home-hero__eyebrow">
-              SMART LIBRARY MANAGEMENT SYSTEM
-            </span>
+        <section className="home__hero">
+          <div className="home__hero-background" />
 
-            <h1 className="home-hero__title">
-              Where knowledge
-              <span>meets intelligence.</span>
-            </h1>
+          <div className="home__container home__hero-container">
 
-            <p className="home-hero__description">
-              Discover books, explore the library catalogue, and find
-              something worth reading. LIBNEXA brings your library experience
-              together in one intelligent platform.
-            </p>
+            <div className="home__hero-content">
 
-            <div className="home-hero__actions">
-              <a href="#catalogue" className="home-hero__primary">
-                Explore the Library
-              </a>
-
-              <a href="#about" className="home-hero__secondary">
-                How LIBNEXA works
-              </a>
-            </div>
-
-            {/* Functional Book Search */}
-            <form
-              className="home-hero__search"
-              id="catalogue"
-              onSubmit={handleSearch}
-            >
-              <span className="home-hero__search-icon">
-                ⌕
+              <span className="home__eyebrow">
+                SMART LIBRARY MANAGEMENT SYSTEM
               </span>
 
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search by title, author, or ISBN..."
-                aria-label="Search books"
-              />
+              <h1 className="home__hero-title">
+                Where Knowledge
+                <span>Meets Intelligence.</span>
+              </h1>
 
-              <button
-                type="submit"
-                disabled={searching || !searchTerm.trim()}
-              >
-                {searching ? "Searching..." : "Search"}
-              </button>
-            </form>
+              <p className="home__hero-description">
+                LibNexa brings modern library management, seamless
+                book discovery, and intelligent library insights
+                together in one powerful platform.
+              </p>
 
-          </section>
+              <div className="home__hero-actions">
 
-          {/* Logo / Visual */}
-          <section className="home-hero__visual">
-            <div className="home-hero__logo-card">
-              <img
-                src={libnexaLogo}
-                alt="LIBNEXA - Where Knowledge Meets Intelligence"
-                className="home-hero__logo"
-              />
+                <Link
+                  to="/catalogue"
+                  className="home__button home__button--primary"
+                >
+                  Explore Catalogue
+                  <FaArrowRight aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/about"
+                  className="home__button home__button--secondary"
+                >
+                  Learn More
+                </Link>
+
+              </div>
+
+              <div className="home__hero-trust">
+                <span className="home__hero-trust-line" />
+                <span>
+                  A smarter way to connect people with knowledge.
+                </span>
+              </div>
+
             </div>
 
-            <div className="home-hero__visual-note">
-              <span className="home-hero__visual-dot"></span>
-              Your library, intelligently connected.
-            </div>
-          </section>
+            {/* ========================================
+                HERO BOOK DISPLAY
+            ======================================== */}
 
-        </div>
+            <div className="home__hero-visual">
+
+              <div className="home__book-display">
+
+                <div className="home__book-display-top">
+                  <span>LIBNEXA</span>
+
+                  <FaBookOpen aria-hidden="true" />
+                </div>
+
+                <div className="home__book-display-content">
+
+                  <div className="home__book-icon">
+                    <FaBook aria-hidden="true" />
+                  </div>
+
+                  <span className="home__book-label">
+                    KNOWLEDGE
+                  </span>
+
+                  <h2>
+                    Discover.
+                    <br />
+                    Learn.
+                    <br />
+                    Grow.
+                  </h2>
+
+                  <p>
+                    Your library,
+                    <br />
+                    intelligently connected.
+                  </p>
+
+                </div>
+
+                <div className="home__book-display-bottom">
+                  <span>Smart Library Experience</span>
+
+                  <span className="home__book-dot" />
+                </div>
+
+              </div>
+
+              <div className="home__floating-card home__floating-card--top">
+
+                <div className="home__floating-icon">
+                  <FaSearch aria-hidden="true" />
+                </div>
+
+                <div>
+                  <strong>Discover Books</strong>
+                  <span>Find what you need</span>
+                </div>
+
+              </div>
+
+              <div className="home__floating-card home__floating-card--bottom">
+
+                <div className="home__floating-icon">
+                  <FaChartLine aria-hidden="true" />
+                </div>
+
+                <div>
+                  <strong>Smart Insights</strong>
+                  <span>Better library decisions</span>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+        
+{/* ========================================
+            CATALOGUE PROMOTION
+        ======================================== */}
+
+        <section className="home__catalogue">
+
+          <div className="home__container">
+
+            <div className="home__catalogue-card">
+
+              <div className="home__catalogue-content">
+
+                <span className="home__section-label">
+                  EXPLORE THE COLLECTION
+                </span>
+
+                <h2>
+                  Your next book
+                  <span> is waiting.</span>
+                </h2>
+
+                <p>
+                  Browse the LibNexa catalogue and explore books
+                  organized by title, author, and category.
+                </p>
+
+                <Link
+                  to="/catalogue"
+                  className="home__catalogue-button"
+                >
+                  Browse Catalogue
+                  <FaArrowRight aria-hidden="true" />
+                </Link>
+
+              </div>
+
+              <div className="home__catalogue-decoration">
+
+                <div className="home__catalogue-book home__catalogue-book--one">
+                  <FaBook aria-hidden="true" />
+                </div>
+
+                <div className="home__catalogue-book home__catalogue-book--two">
+                  <FaBookOpen aria-hidden="true" />
+                </div>
+
+                <div className="home__catalogue-book home__catalogue-book--three">
+                  <FaBook aria-hidden="true" />
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* ========================================
+            INTRODUCTION
+        ======================================== */}
+
+        <section className="home__introduction">
+
+          <div className="home__container">
+
+            <div className="home__section-heading">
+
+              <span className="home__section-label">
+                WHY LIBNEXA
+              </span>
+
+              <h2>
+                A better way to
+                <span> manage knowledge.</span>
+              </h2>
+
+              <p>
+                LibNexa connects the everyday operations of a modern
+                library with a simple and accessible experience for
+                its members.
+              </p>
+
+            </div>
+
+            <div className="home__feature-grid">
+
+              <article className="home__feature">
+
+                <div className="home__feature-icon">
+                  <FaSearch aria-hidden="true" />
+                </div>
+
+                <h3>
+                  Easy Discovery
+                </h3>
+
+                <p>
+                  Search books quickly by title, author, or category
+                  and discover resources that match your interests.
+                </p>
+
+              </article>
+
+              <article className="home__feature">
+
+                <div className="home__feature-icon">
+                  <FaBookOpen aria-hidden="true" />
+                </div>
+
+                <h3>
+                  Simple Access
+                </h3>
+
+                <p>
+                  Make borrowing and reservations easier with a
+                  connected library experience.
+                </p>
+
+              </article>
+
+              <article className="home__feature">
+
+                <div className="home__feature-icon">
+                  <FaUsers aria-hidden="true" />
+                </div>
+
+                <h3>
+                  Connected Members
+                </h3>
+
+                <p>
+                  Keep members, books, and library activities
+                  organized within one centralized system.
+                </p>
+
+              </article>
+
+              <article className="home__feature">
+
+                <div className="home__feature-icon">
+                  <FaChartLine aria-hidden="true" />
+                </div>
+
+                <h3>
+                  Intelligent Insights
+                </h3>
+
+                <p>
+                  Use library activity and analytics to support
+                  smarter planning and better decisions.
+                </p>
+
+              </article>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        
+
+        {/* ========================================
+            FINAL CTA
+        ======================================== */}
+
+        <section className="home__final-cta">
+
+          <div className="home__container">
+
+            <div className="home__final-cta-content">
+
+              <span className="home__section-label home__section-label--light">
+                GET STARTED
+              </span>
+
+              <h2>
+                Step into a smarter
+                <span> library experience.</span>
+              </h2>
+
+              <p>
+                Discover LibNexa and experience a modern approach
+                to library management and knowledge discovery.
+              </p>
+
+              <div className="home__final-actions">
+
+                <Link
+                  to="/register"
+                  className="home__final-button home__final-button--primary"
+                >
+                  Join the Library
+                  <FaArrowRight aria-hidden="true" />
+                </Link>
+
+                <Link
+                  to="/contact"
+                  className="home__final-button home__final-button--secondary"
+                >
+                  Contact Us
+                </Link>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
       </main>
 
-      <section className="home-intro" id="about">
-        <div className="home-intro__container">
-          <span>LIBNEXA</span>
-
-          <h2>
-            A smarter way to discover your library.
-          </h2>
-
-          <p>
-            Browse the catalogue freely. When you're ready to borrow,
-            reserve, or manage your account, simply sign in.
-          </p>
-        </div>
-      </section>
-    </div>
+      <PublicFooter />
+    </>
   );
 }
 

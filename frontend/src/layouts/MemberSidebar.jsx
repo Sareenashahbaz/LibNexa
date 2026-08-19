@@ -212,7 +212,7 @@ function MemberSidebar({ collapsed, setCollapsed }) {
           <FaUserCircle className="menu-icon" />
 
           <span className="menu-text">
-            Profile
+            Profile & Settings
           </span>
 
         </NavLink>

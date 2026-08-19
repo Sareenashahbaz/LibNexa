@@ -1,0 +1,674 @@
+/* =========================================================
+   LIBRARIAN DASHBOARD
+   LibNexa Shared Dashboard Theme
+========================================================= */
+
+.librarian-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  width: 100%;
+}
+
+
+/* =========================================================
+   WELCOME SECTION
+========================================================= */
+
+.librarian-dashboard__welcome {
+  position: relative;
+  overflow: hidden;
+
+  padding: 24px;
+
+  color: #fff;
+
+  background:
+    linear-gradient(
+      120deg,
+      #112a63 0%,
+      #2455c3 100%
+    );
+
+  border-radius: var(--radius-xl);
+
+  box-shadow:
+    0 16px 35px rgba(23, 59, 140, 0.2);
+}
+
+
+.librarian-dashboard__welcome::after {
+  position: absolute;
+
+  right: -3rem;
+  bottom: -6rem;
+
+  width: 15rem;
+  height: 15rem;
+
+  border:
+    1.5rem solid
+    rgba(255, 255, 255, 0.09);
+
+  border-radius: 50%;
+
+  content: "";
+}
+
+
+.librarian-dashboard__welcome > div {
+  position: relative;
+  z-index: 1;
+}
+
+
+.librarian-dashboard__welcome p {
+  margin: 0;
+
+  color: #c9d8ff;
+
+  font-size: 0.9375rem;
+}
+
+
+.librarian-dashboard__welcome strong {
+  display: block;
+
+  margin: 0.25rem 0 0.5rem;
+
+  color: #ffffff;
+
+  font-size: 1.45rem;
+  font-weight: 700;
+
+  letter-spacing: -0.03em;
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.librarian-dashboard__error {
+  padding: 0.9rem 1rem;
+
+  color: #b42318;
+
+  background: #fff3f2;
+
+  border:
+    1px solid
+    #fecdca;
+
+  border-radius: var(--radius-md);
+
+  font-size: 0.875rem;
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+.librarian-dashboard__stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+
+/* =========================================================
+   STAT CARD
+========================================================= */
+
+.librarian-stat-card {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 20px;
+
+  background: var(--color-surface);
+
+  border:
+    1px solid
+    var(--color-border);
+
+  border-radius: var(--radius-xl);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.librarian-stat-card:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 10px 25px
+    rgba(15, 39, 77, 0.08);
+}
+
+
+.librarian-stat-card__icon {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 12px;
+
+  color: var(--color-primary);
+
+  background: #eef3ff;
+
+  font-size: 17px;
+}
+
+
+.librarian-stat-card > div:last-child {
+  min-width: 0;
+}
+
+
+.librarian-stat-card span {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: var(--color-muted);
+
+  font-size: 0.75rem;
+
+  font-weight: 500;
+}
+
+
+.librarian-stat-card strong {
+  display: block;
+
+  color: var(--color-heading);
+
+  font-size: 1.35rem;
+
+  font-weight: 700;
+
+  line-height: 1.25;
+}
+
+
+.librarian-stat-card small {
+  display: block;
+
+  margin-top: 3px;
+
+  color: var(--color-muted);
+
+  font-size: 0.7rem;
+}
+
+
+/* =========================================================
+   LOWER DASHBOARD GRID
+========================================================= */
+
+.librarian-dashboard__grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.65fr)
+    minmax(19rem, 1fr);
+
+  gap: 1.5rem;
+}
+
+
+/* =========================================================
+   DASHBOARD PANELS
+========================================================= */
+
+.librarian-dashboard__panel {
+  padding: 1.35rem;
+
+  background: var(--color-surface);
+
+  border:
+    1px solid
+    var(--color-border);
+
+  border-radius: var(--radius-xl);
+}
+
+
+.librarian-dashboard__panel-header {
+  display: flex;
+
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  margin-bottom: 1.25rem;
+}
+
+
+.librarian-dashboard__panel-header h2 {
+  margin: 0;
+
+  color: var(--color-heading);
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  letter-spacing: -0.02em;
+}
+
+
+.librarian-dashboard__panel-header p {
+  margin: 0.25rem 0 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.8125rem;
+}
+
+
+/* =========================================================
+   EMPTY / LOADING STATE
+========================================================= */
+
+.librarian-dashboard__empty {
+  padding: 1rem 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.875rem;
+}
+
+
+.librarian-dashboard__empty svg {
+  margin-bottom: 8px;
+
+  color: var(--color-primary);
+
+  font-size: 18px;
+}
+
+
+.librarian-dashboard__empty p {
+  margin: 0;
+}
+
+
+/* =========================================================
+   RECENT TRANSACTIONS
+========================================================= */
+
+.librarian-dashboard__transactions {
+  display: grid;
+
+  gap: 0;
+}
+
+
+.librarian-dashboard__transaction {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 14px 0;
+
+  border-bottom:
+    1px solid
+    var(--color-border);
+}
+
+
+.librarian-dashboard__transaction:last-child {
+  border-bottom: none;
+}
+
+
+.librarian-dashboard__transaction-icon {
+  display: grid;
+
+  place-items: center;
+
+  flex: 0 0 38px;
+
+  width: 38px;
+  height: 38px;
+
+  border-radius: 10px;
+
+  color: var(--color-primary);
+
+  background: #eef3ff;
+
+  font-size: 14px;
+}
+
+
+.librarian-dashboard__transaction-info {
+  min-width: 0;
+
+  flex: 1;
+}
+
+
+.librarian-dashboard__transaction-info strong {
+  display: block;
+
+  overflow: hidden;
+
+  margin-bottom: 5px;
+
+  color: var(--color-heading);
+
+  font-size: 0.84rem;
+
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.librarian-dashboard__transaction-info span {
+  display: block;
+
+  overflow: hidden;
+
+  margin-bottom: 3px;
+
+  color: var(--color-muted);
+
+  font-size: 0.75rem;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.librarian-dashboard__transaction-info small {
+  color: var(--color-muted);
+
+  font-size: 0.7rem;
+}
+
+
+/* =========================================================
+   TRANSACTION STATUS
+========================================================= */
+
+.librarian-dashboard__status {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  padding: 5px 12px;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+.librarian-dashboard__status--issued {
+  color: #1d4ed8;
+
+  background: #dbeafe;
+}
+
+
+.librarian-dashboard__status--returned {
+  color: #166534;
+
+  background: #dcfce7;
+}
+
+
+.librarian-dashboard__status--overdue {
+  color: #b91c1c;
+
+  background: #fee2e2;
+}
+
+
+/* =========================================================
+   PENDING RESERVATIONS
+========================================================= */
+
+.librarian-dashboard__reservations {
+  display: grid;
+
+  gap: 0;
+}
+
+
+.librarian-dashboard__reservation {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 14px 0;
+
+  border-bottom:
+    1px solid
+    var(--color-border);
+}
+
+
+.librarian-dashboard__reservation:last-child {
+  border-bottom: none;
+}
+
+
+.librarian-dashboard__reservation-icon {
+  display: grid;
+
+  place-items: center;
+
+  flex: 0 0 38px;
+
+  width: 38px;
+  height: 38px;
+
+  border-radius: 10px;
+
+  color: var(--color-primary);
+
+  background: #eef3ff;
+
+  font-size: 14px;
+}
+
+
+.librarian-dashboard__reservation-info {
+  min-width: 0;
+
+  flex: 1;
+}
+
+
+.librarian-dashboard__reservation-info strong {
+  display: block;
+
+  overflow: hidden;
+
+  margin-bottom: 5px;
+
+  color: var(--color-heading);
+
+  font-size: 0.84rem;
+
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.librarian-dashboard__reservation-info span {
+  display: block;
+
+  overflow: hidden;
+
+  margin-bottom: 3px;
+
+  color: var(--color-muted);
+
+  font-size: 0.75rem;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.librarian-dashboard__reservation-info small {
+  color: var(--color-muted);
+
+  font-size: 0.7rem;
+}
+
+
+/* =========================================================
+   RESERVATION STATUS
+========================================================= */
+
+.librarian-dashboard__reservation-status {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  padding: 5px 12px;
+
+  border-radius: 20px;
+
+  color: #1d4ed8;
+
+  background: #dbeafe;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 1280px) {
+
+  .librarian-dashboard__stats {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .librarian-dashboard__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 720px) {
+
+  .librarian-dashboard {
+    gap: 20px;
+  }
+
+  .librarian-dashboard__stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .librarian-dashboard__welcome {
+    padding: 1.25rem;
+  }
+
+  .librarian-dashboard__panel {
+    padding: 1rem;
+  }
+
+  .librarian-stat-card {
+    padding: 16px;
+  }
+
+  .librarian-stat-card__icon {
+    width: 60px;
+    height: 40px;
+  }
+
+  .librarian-stat-card strong {
+    font-size: 1.2rem;
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVE — SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .librarian-dashboard__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .librarian-dashboard__welcome strong {
+    font-size: 1.25rem;
+  }
+
+  .librarian-dashboard__transaction,
+  .librarian-dashboard__reservation {
+    gap: 9px;
+  }
+
+  .librarian-dashboard__transaction-icon,
+  .librarian-dashboard__reservation-icon {
+    flex-basis: 34px;
+
+    width: 34px;
+    height: 34px;
+
+    font-size: 12px;
+  }
+
+  .librarian-dashboard__status,
+  .librarian-dashboard__reservation-status {
+    padding: 5px 9px;
+
+    font-size: 11px;
+  }
+}

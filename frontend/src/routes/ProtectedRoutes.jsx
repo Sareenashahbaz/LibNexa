@@ -13,7 +13,16 @@ function ProtectedRoutes({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const fallback = user.role === "Member" ? "/member/dashboard" : "/dashboard";
+    let fallback = "/login";
+
+    if (user.role === "Admin") {
+      fallback = "/dashboard";
+    } else if (user.role === "Librarian") {
+      fallback = "/librarian/dashboard";
+    } else if (user.role === "Member") {
+      fallback = "/member/dashboard";
+    }
+
     return <Navigate to={fallback} replace />;
   }
 

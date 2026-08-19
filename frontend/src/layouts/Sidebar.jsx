@@ -186,6 +186,7 @@ function Sidebar({ collapsed, setCollapsed }) {
           title={
             collapsed
               ? "Settings"
+              
               : ""
           }
         >

@@ -1,19 +1,32 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { FaEnvelope, FaLock, FaPhone, FaUser } from "react-icons/fa";
+import {
+  FaArrowLeft,
+  FaEnvelope,
+  FaEye,
+  FaEyeSlash,
+  FaLock,
+  FaPhone,
+  FaUser,
+} from "react-icons/fa";
 
 import Card from "../../components/ui/Card";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import authService from "../../services/authService";
+import libnexaLogo from "../../assets/images/libnexa-logo.png";
 
-import "./Login.css";
+import "./Register.css";
 
 function Register() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
 
   const [form, setForm] = useState({
     full_name: "",
@@ -30,21 +43,25 @@ function Register() {
       ...current,
       [event.target.name]: event.target.value,
     }));
+
+    if (error) {
+      setError("");
+    }
   };
 
   const submit = async (event) => {
     event.preventDefault();
 
-    console.log("REGISTER SUBMIT FIRED");
-
     setError("");
 
     if (form.password.length < 6) {
-      return setError("Password must be at least 6 characters.");
+      setError("Password must be at least 6 characters.");
+      return;
     }
 
     if (form.password !== form.confirmPassword) {
-      return setError("Passwords do not match.");
+      setError("Passwords do not match.");
+      return;
     }
 
     setLoading(true);
@@ -52,22 +69,17 @@ function Register() {
     try {
       const { confirmPassword, ...registration } = form;
 
-      console.log("REGISTRATION DATA:", registration);
-
-      const result = await authService.register(registration);
-
-      console.log("REGISTRATION RESPONSE:", result);
+      await authService.register(registration);
 
       navigate("/login", {
         replace: true,
         state: {
-          message: "Registration successful. Please sign in.",
+          message:
+            "Registration successful. Please sign in.",
         },
       });
     } catch (err) {
-      console.error("REGISTRATION ERROR:", err);
-      console.error("STATUS:", err.response?.status);
-      console.error("RESPONSE:", err.response?.data);
+      console.error("Registration error:", err);
 
       setError(
         err.response?.data?.message ||
@@ -79,99 +91,232 @@ function Register() {
   };
 
   return (
-    <Card className="login-card register-card">
-      <h2 className="login-title">Create Account</h2>
+    <div className="register-page">
+      <div className="register-page__background" />
 
-      <p className="login-subtitle">
-        Join the library as a member
-      </p>
+      <main className="register-page__main">
+        <div className="register-container">
 
-      {error && (
-        <p className="login-error" role="alert">
-          {error}
-        </p>
-      )}
+          {/* ========================================
+              BACK TO HOME
+          ======================================== */}
 
-      <form onSubmit={submit}>
-        <Input
-          label="Full name"
-          name="full_name"
-          placeholder="Enter your full name"
-          icon={<FaUser />}
-          value={form.full_name}
-          onChange={change}
-          required
-        />
+          <Link
+            to="/"
+            className="register-back-home"
+          >
+            <FaArrowLeft />
+            <span>Back to Home</span>
+          </Link>
 
-        <Input
-          label="Username"
-          name="username"
-          placeholder="Choose a username"
-          icon={<FaUser />}
-          value={form.username}
-          onChange={change}
-          required
-        />
+          {/* ========================================
+              REGISTRATION CARD
+          ======================================== */}
 
-        <Input
-          label="Email"
-          name="email"
-          type="email"
-          placeholder="you@example.com"
-          icon={<FaEnvelope />}
-          value={form.email}
-          onChange={change}
-          required
-        />
+          <Card className="register-card">
 
-        <Input
-          label="Phone"
-          name="phone"
-          placeholder="Optional"
-          icon={<FaPhone />}
-          value={form.phone}
-          onChange={change}
-        />
+            <div className="register-brand">
+              <img
+                src={libnexaLogo}
+                alt="LibNexa"
+                className="register-brand__logo"
+              />
 
-        <Input
-          label="Address"
-          name="address"
-          placeholder="Optional"
-          value={form.address}
-          onChange={change}
-        />
+              <span className="register-brand__name">
+                LIBNEXA
+              </span>
+            </div>
 
-        <Input
-          label="Password"
-          name="password"
-          type="password"
-          placeholder="At least 6 characters"
-          icon={<FaLock />}
-          value={form.password}
-          onChange={change}
-          required
-        />
+            <div className="register-header">
+              <span className="register-eyebrow">
+                MEMBER REGISTRATION
+              </span>
 
-        <Input
-          label="Confirm password"
-          name="confirmPassword"
-          type="password"
-          placeholder="Re-enter password"
-          icon={<FaLock />}
-          value={form.confirmPassword}
-          onChange={change}
-          required
-        />
+              <h1 className="register-title">
+                Create your account.
+              </h1>
 
-        <Button type="submit" disabled={loading}>
-          {loading ? "Creating account..." : "Create account"}
-        </Button>
-      </form>
+              <p className="register-subtitle">
+                Join LibNexa and start exploring the library.
+              </p>
+            </div>
 
-      <p className="register-link">
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
-    </Card>
+            {/* ========================================
+                ERROR
+            ======================================== */}
+
+            {error && (
+              <div
+                className="register-message register-message--error"
+                role="alert"
+              >
+                {error}
+              </div>
+            )}
+
+            {/* ========================================
+                FORM
+            ======================================== */}
+
+            <form
+              className="register-form"
+              onSubmit={submit}
+            >
+              <Input
+                label="Full name"
+                name="full_name"
+                placeholder="Enter your full name"
+                icon={<FaUser />}
+                value={form.full_name}
+                onChange={change}
+                required
+              />
+
+              <Input
+                label="Username"
+                name="username"
+                placeholder="Choose a username"
+                icon={<FaUser />}
+                value={form.username}
+                onChange={change}
+                required
+              />
+
+              <Input
+                label="Email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                icon={<FaEnvelope />}
+                value={form.email}
+                onChange={change}
+                required
+              />
+
+              <Input
+                label="Phone"
+                name="phone"
+                placeholder="Optional"
+                icon={<FaPhone />}
+                value={form.phone}
+                onChange={change}
+              />
+
+              <Input
+                label="Address"
+                name="address"
+                placeholder="Optional"
+                value={form.address}
+                onChange={change}
+              />
+
+              {/* Password */}
+
+              <div className="register-password-wrapper">
+                <Input
+                  label="Password"
+                  name="password"
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
+                  placeholder="At least 6 characters"
+                  icon={<FaLock />}
+                  value={form.password}
+                  onChange={change}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="register-toggle-password"
+                  onClick={() =>
+                    setShowPassword(
+                      (previous) => !previous
+                    )
+                  }
+                  aria-label={
+                    showPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                >
+                  {showPassword ? (
+                    <FaEyeSlash />
+                  ) : (
+                    <FaEye />
+                  )}
+                </button>
+              </div>
+
+              {/* Confirm Password */}
+
+              <div className="register-password-wrapper">
+                <Input
+                  label="Confirm password"
+                  name="confirmPassword"
+                  type={
+                    showConfirmPassword
+                      ? "text"
+                      : "password"
+                  }
+                  placeholder="Re-enter your password"
+                  icon={<FaLock />}
+                  value={form.confirmPassword}
+                  onChange={change}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="register-toggle-password"
+                  onClick={() =>
+                    setShowConfirmPassword(
+                      (previous) => !previous
+                    )
+                  }
+                  aria-label={
+                    showConfirmPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                >
+                  {showConfirmPassword ? (
+                    <FaEyeSlash />
+                  ) : (
+                    <FaEye />
+                  )}
+                </button>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={loading}
+              >
+                {loading
+                  ? "Creating account..."
+                  : "Create Account"}
+              </Button>
+            </form>
+
+            {/* ========================================
+                LOGIN
+            ======================================== */}
+
+            <div className="register-footer">
+              <p>
+                Already have an account?
+                <Link to="/login">
+                  Sign in
+                </Link>
+              </p>
+            </div>
+
+          </Card>
+        </div>
+      </main>
+    </div>
   );
 }
 

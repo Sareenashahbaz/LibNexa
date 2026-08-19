@@ -1,42 +1,106 @@
 import api from "./api";
 
 const settingsService = {
-  // Get all system settings
+
+  // ======================================================
+  // GLOBAL SYSTEM SETTINGS
+  // ======================================================
+
+  // Admin + Librarian can VIEW
   getSettings: async () => {
     const response = await api.get("/settings");
     return response.data;
   },
 
-  // Update system settings (Admin only)
+
+  // Admin ONLY
   updateSettings: async (settingsData) => {
-    const response = await api.put("/settings", settingsData);
+    const response = await api.put(
+      "/settings",
+      settingsData
+    );
+
     return response.data;
   },
 
-  // Get user profile
+
+  // ======================================================
+  // USER PROFILE
+  // ======================================================
+
   getProfile: async () => {
     const response = await api.get("/auth/profile");
     return response.data;
   },
 
-  // Update user profile
+
   updateProfile: async (profileData) => {
-    const response = await api.put("/auth/profile", profileData);
+    const response = await api.put(
+      "/auth/profile",
+      profileData
+    );
+
     return response.data;
   },
+
 
   uploadProfileImage: async (imageData) => {
-    const response = await api.post("/auth/profile/image", imageData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await api.post(
+      "/auth/profile/image",
+      imageData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
     return response.data;
   },
 
-  // Change user password
+
+  // ======================================================
+  // PASSWORD / SECURITY
+  // ======================================================
+
   changePassword: async (passwordData) => {
-    const response = await api.post("/auth/change-password", passwordData);
+    const response = await api.post(
+      "/auth/change-password",
+      passwordData
+    );
+
     return response.data;
-  }
+  },
+
+
+  // ======================================================
+  // PERSONAL NOTIFICATION PREFERENCES
+  // ======================================================
+
+  // Get current user's notification preferences
+  getNotificationPreferences: async () => {
+
+    const response = await api.get(
+      "/settings/preferences"
+    );
+
+    return response.data;
+  },
+
+
+  // Update current user's notification preferences
+  updateNotificationPreferences: async (
+    preferences
+  ) => {
+
+    const response = await api.put(
+      "/settings/preferences",
+      preferences
+    );
+
+    return response.data;
+  },
+
 };
 
 export default settingsService;

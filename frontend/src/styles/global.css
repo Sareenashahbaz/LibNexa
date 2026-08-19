@@ -268,3 +268,20 @@ select:focus {
   background: var(--color-surface);
   border-color: var(--color-border);
 }
+/* ========================================
+   PUBLIC WEBSITE SECTION LABEL
+======================================== */
+
+.public-section-label {
+  display: inline-block;
+
+  color: #627d98;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}

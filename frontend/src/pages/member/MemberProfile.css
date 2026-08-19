@@ -1,4 +1,3 @@
-
 /* ========================================================
    MEMBER PROFILE
    Premium Academic SaaS / Library Portal
@@ -745,6 +744,201 @@
 
 
 /* =========================================================
+   APPEARANCE
+========================================================= */
+
+.settings-section-header {
+    margin-bottom: 1.5rem;
+}
+
+.settings-section-header h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 1.2rem;
+}
+
+.settings-section-header p {
+    margin: 0.4rem 0 0;
+    color: #667085;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.appearance-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.appearance-option {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    border: 1px solid #eaecf0;
+    border-radius: 0.8rem;
+    background: #ffffff;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.appearance-option:hover {
+    border-color: #123c69;
+    box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   ACTIVE APPEARANCE OPTION
+========================================================= */
+
+.appearance-option--active {
+    border-color: #123c69;
+    box-shadow:
+        0 0 0 2px rgba(18, 60, 105, 0.12),
+        0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.appearance-option--active::after {
+    content: "✓";
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #123c69;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 3px 8px rgba(18, 60, 105, 0.2);
+}
+
+
+/* =========================================================
+   APPEARANCE PREVIEWS
+========================================================= */
+
+.appearance-preview {
+    display: flex;
+    height: 100px;
+    border-bottom: 1px solid #eaecf0;
+}
+
+.preview-sidebar {
+    width: 28%;
+}
+
+.preview-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.8rem;
+}
+
+.preview-content span {
+    display: block;
+    height: 9px;
+    border-radius: 4px;
+}
+
+
+/* LIGHT PREVIEW */
+
+.appearance-preview--light {
+    background: #ffffff;
+}
+
+.appearance-preview--light .preview-sidebar {
+    background: #123c69;
+}
+
+.appearance-preview--light .preview-content span {
+    background: #e5e7eb;
+}
+
+
+/* DARK PREVIEW */
+
+.appearance-preview--dark {
+    background: #172033;
+}
+
+.appearance-preview--dark .preview-sidebar {
+    background: #0a1730;
+}
+
+.appearance-preview--dark .preview-content span {
+    background: #475467;
+}
+
+
+/* SYSTEM PREVIEW */
+
+.appearance-preview--system {
+    background: linear-gradient(
+        90deg,
+        #ffffff 0%,
+        #ffffff 50%,
+        #172033 50%,
+        #172033 100%
+    );
+}
+
+.appearance-preview--system .preview-sidebar {
+    background: linear-gradient(
+        90deg,
+        #123c69 0%,
+        #123c69 50%,
+        #0a1730 50%,
+        #0a1730 100%
+    );
+}
+
+.appearance-preview--system .preview-content span {
+    background: linear-gradient(
+        90deg,
+        #e5e7eb 0%,
+        #e5e7eb 50%,
+        #475467 50%,
+        #475467 100%
+    );
+}
+
+
+/* =========================================================
+   APPEARANCE INFORMATION
+========================================================= */
+
+.appearance-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem;
+}
+
+.appearance-option-info strong {
+    color: #172033;
+    font-size: 0.88rem;
+}
+
+.appearance-option-info span {
+    color: #667085;
+    font-size: 0.76rem;
+    line-height: 1.45;
+}
+
+
+/* =========================================================
    RESPONSIVE — LARGE TABLET
 ========================================================= */
 
@@ -767,6 +961,10 @@
 
     .password-fields {
         grid-template-columns: 1fr;
+    }
+
+    .appearance-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
 }
@@ -798,7 +996,10 @@
     }
 
     .profile-meta {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(
+            3,
+            minmax(0, 1fr)
+        );
     }
 
     .profile-section-header {
@@ -820,6 +1021,10 @@
 
     .profile-form-actions button {
         flex: 1;
+    }
+
+    .appearance-options {
+        grid-template-columns: 1fr;
     }
 
 }
@@ -900,6 +1105,10 @@
         justify-content: stretch;
     }
 
+    .appearance-option {
+        width: 100%;
+    }
+
 }
 
 
@@ -909,7 +1118,8 @@
 
 .profile-primary-btn:focus-visible,
 .profile-secondary-btn:focus-visible,
-.profile-cancel-btn:focus-visible {
+.profile-cancel-btn:focus-visible,
+.appearance-option:focus-visible {
     outline: 2px solid #123c69;
     outline-offset: 2px;
 }
@@ -932,9 +1142,287 @@
     .profile-field input,
     .profile-field textarea,
     .password-toggle,
-    .password-strength-bars span {
+    .password-strength-bars span,
+    .appearance-option {
         transition: none;
     }
 
 }
 
+
+/* =========================================================
+   MEMBER DARK THEME
+========================================================= */
+
+/*
+   These rules activate when the Member Portal
+   adds .dark-theme to <html>.
+*/
+
+html.dark-theme .resource-page {
+    color: #e5e7eb;
+}
+
+
+/* -----------------------------------------------
+   CARDS
+------------------------------------------------ */
+
+html.dark-theme .resource-page .card {
+    background: #111827;
+    border-color: #263244;
+}
+
+
+/* -----------------------------------------------
+   TEXT
+------------------------------------------------ */
+
+html.dark-theme .profile-error h3,
+html.dark-theme .profile-identity h2,
+html.dark-theme .profile-section-header h2,
+html.dark-theme .security-header h2,
+html.dark-theme .password-form-intro h3,
+html.dark-theme .settings-section-header h2,
+html.dark-theme .appearance-option-info strong {
+    color: #f3f4f6;
+}
+
+html.dark-theme .profile-label,
+html.dark-theme .profile-identity > div:first-child p,
+html.dark-theme .profile-section-header p,
+html.dark-theme .security-header p,
+html.dark-theme .password-form-intro p,
+html.dark-theme .settings-section-header p,
+html.dark-theme .appearance-option-info span {
+    color: #9ca3af;
+}
+
+
+/* -----------------------------------------------
+   PROFILE META
+------------------------------------------------ */
+
+html.dark-theme .profile-meta > div {
+    background: #182231;
+    border-color: #2d3748;
+}
+
+html.dark-theme .profile-meta span {
+    color: #9ca3af;
+}
+
+html.dark-theme .profile-meta strong {
+    color: #e5e7eb;
+}
+
+
+/* -----------------------------------------------
+   AVATAR
+------------------------------------------------ */
+
+html.dark-theme .profile-avatar {
+    border-color: #1f2937;
+    background: linear-gradient(
+        145deg,
+        #1e3a5f,
+        #312e5f
+    );
+    box-shadow:
+        0 0 0 1px #334155,
+        0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+html.dark-theme .profile-avatar span {
+    color: #bfdbfe;
+}
+
+html.dark-theme .profile-avatar-section small {
+    color: #6b7280;
+}
+
+
+/* -----------------------------------------------
+   FORM LABELS
+------------------------------------------------ */
+
+html.dark-theme .profile-field label {
+    color: #d1d5db;
+}
+
+
+/* -----------------------------------------------
+   INPUTS
+------------------------------------------------ */
+
+html.dark-theme .profile-field input,
+html.dark-theme .profile-field textarea {
+    background: #0f172a;
+    border-color: #374151;
+    color: #f3f4f6;
+}
+
+html.dark-theme .profile-field input::placeholder,
+html.dark-theme .profile-field textarea::placeholder {
+    color: #6b7280;
+}
+
+html.dark-theme .profile-field input:disabled,
+html.dark-theme .profile-field textarea:disabled {
+    background: #182231;
+    border-color: #2d3748;
+    color: #9ca3af;
+}
+
+html.dark-theme .profile-field input:focus,
+html.dark-theme .profile-field textarea:focus {
+    border-color: #60a5fa;
+    box-shadow:
+        0 0 0 3px rgba(96, 165, 250, 0.12);
+}
+
+
+/* -----------------------------------------------
+   BUTTONS
+------------------------------------------------ */
+
+html.dark-theme .profile-secondary-btn,
+html.dark-theme .profile-cancel-btn {
+    background: #182231;
+    border-color: #374151;
+    color: #bfdbfe;
+}
+
+html.dark-theme .profile-secondary-btn:hover:not(:disabled),
+html.dark-theme .profile-cancel-btn:hover:not(:disabled) {
+    background: #1f2937;
+    border-color: #60a5fa;
+}
+
+
+/* -----------------------------------------------
+   DIVIDERS
+------------------------------------------------ */
+
+html.dark-theme .profile-form-actions,
+html.dark-theme .password-actions {
+    border-top-color: #2d3748;
+}
+
+html.dark-theme .security-divider {
+    background: #2d3748;
+}
+
+
+/* -----------------------------------------------
+   SECURITY
+------------------------------------------------ */
+
+html.dark-theme .security-icon {
+    background: #172554;
+    color: #93c5fd;
+}
+
+html.dark-theme .password-lock-icon {
+    background: #1f2937;
+    color: #9ca3af;
+}
+
+html.dark-theme .password-toggle {
+    color: #9ca3af;
+}
+
+html.dark-theme .password-toggle:hover {
+    background: #1f2937;
+    color: #93c5fd;
+}
+
+
+/* -----------------------------------------------
+   PASSWORD REQUIREMENTS
+------------------------------------------------ */
+
+html.dark-theme .password-requirements {
+    background: #182231;
+    border-color: #2d3748;
+}
+
+html.dark-theme .password-requirements h4 {
+    color: #d1d5db;
+}
+
+html.dark-theme .requirement {
+    color: #9ca3af;
+}
+
+
+/* -----------------------------------------------
+   APPEARANCE CARDS
+------------------------------------------------ */
+
+html.dark-theme .appearance-option {
+    background: #111827;
+    border-color: #2d3748;
+}
+
+html.dark-theme .appearance-option:hover {
+    border-color: #60a5fa;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+html.dark-theme .appearance-option--active {
+    border-color: #60a5fa;
+    box-shadow:
+        0 0 0 2px rgba(96, 165, 250, 0.12),
+        0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+html.dark-theme .appearance-option--active::after {
+    background: #2563eb;
+}
+
+html.dark-theme .appearance-preview {
+    border-bottom-color: #2d3748;
+}
+
+
+/* -----------------------------------------------
+   ALERTS
+------------------------------------------------ */
+
+html.dark-theme .profile-alert--error,
+html.dark-theme .password-alert--error {
+    background: #351717;
+    border-color: #7f1d1d;
+    color: #fca5a5;
+}
+
+html.dark-theme .profile-alert--success,
+html.dark-theme .password-alert--success {
+    background: #132b1c;
+    border-color: #166534;
+    color: #86efac;
+}
+
+
+/* =========================================================
+   SYSTEM DEFAULT — FOLLOW DEVICE
+========================================================= */
+
+@media (prefers-color-scheme: dark) {
+
+    html:not(.dark-theme) .resource-page {
+        /*
+           Intentionally empty.
+
+           System Default is controlled by React:
+           it adds .dark-theme when the user selects
+           System Default and the device is dark.
+
+           This prevents the system preference from
+           overriding an explicitly selected Light Mode.
+        */
+    }
+
+}

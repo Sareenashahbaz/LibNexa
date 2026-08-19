@@ -1,7 +1,8 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
 import MemberLayout from "../layouts/MemberLayout";
+import LibrarianLayout from "../layouts/LibrarianLayout";
 import ProtectedRoutes from "./ProtectedRoutes";
 
 import Dashboard from "../pages/dashboard/Dashboard";
@@ -13,14 +14,20 @@ import Fines from "../pages/fines/Fines";
 import Reports from "../pages/reports/Reports";
 import Intelligence from "../pages/intelligence/Intelligence";
 import Settings from "../pages/settings/Settings";
+
 import AuthLayout from "../layouts/AuthLayout";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
+
 import Home from "../pages/public/Home";
+import About from "../pages/public/About";
 import Catalogue from "../pages/public/Catalogue";
 import CatalogueBookDetails from "../pages/public/CatalogueBookDetails";
+import Contact from "../pages/public/Contact";
 
-// Member portal pages (built next, one at a time)
+
+
+// Member portal pages
 import MemberDashboard from "../pages/member/MemberDashboard";
 import MemberBooks from "../pages/member/MemberBooks";
 import MemberBorrowed from "../pages/member/MemberBorrowed";
@@ -28,22 +35,36 @@ import MemberReservations from "../pages/member/MemberReservations";
 import MemberFines from "../pages/member/MemberFines";
 import MemberProfile from "../pages/member/MemberProfile";
 import MemberPayments from "../pages/member/MemberPayments";
+
+// Librarian portal
+import LibrarianDashboard from "../pages/librarian/LibrarianDashboard";
+import LibrarianMembers from "../pages/librarian/LibrarianMembers";
+
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* Public pages */}
         <Route path="/" element={<Home />} />
-<Route path="/catalogue" element={<Catalogue />} />
-<Route path="/catalogue/:id" element={<CatalogueBookDetails />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/catalogue" element={<Catalogue />} />
+        <Route
+          path="/catalogue/:id"
+          element={<CatalogueBookDetails />}
+        />
+
+        {/* Authentication */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
 
-        {/* Admin / Librarian section — now explicitly gated */}
+        {/* Admin section */}
         <Route
           element={
-            <ProtectedRoutes allowedRoles={["Admin", "Librarian"]}>
+            <ProtectedRoutes allowedRoles={["Admin"]}>
               <MainLayout />
             </ProtectedRoutes>
           }
@@ -59,6 +80,45 @@ function AppRoutes() {
           <Route path="/settings" element={<Settings />} />
         </Route>
 
+        {/* Librarian section */}
+        <Route
+          element={
+            <ProtectedRoutes allowedRoles={["Librarian"]}>
+              <LibrarianLayout />
+            </ProtectedRoutes>
+          }
+        >
+          <Route
+            path="/librarian/dashboard"
+            element={<LibrarianDashboard />}
+          />
+          <Route
+    path="/librarian/books"
+    element={<Books />}
+  />
+  <Route
+  path="/librarian/members"
+  element={<LibrarianMembers />}
+/>
+<Route
+  path="/librarian/transactions"
+  element={<Transactions />}
+/>
+<Route
+  path="/librarian/reservations"
+  element={<Reservations />}
+/>
+<Route
+  path="/librarian/fines"
+  element={<Fines />}
+/>
+<Route
+  path="/librarian/settings"
+  element={<Settings />}
+/>
+
+        </Route>
+
         {/* Member portal section */}
         <Route
           element={
@@ -67,17 +127,36 @@ function AppRoutes() {
             </ProtectedRoutes>
           }
         >
-          <Route path="/member/dashboard" element={<MemberDashboard />} />
-          <Route path="/member/books" element={<MemberBooks />} />
-          <Route path="/member/borrowed" element={<MemberBorrowed />} />
-          <Route path="/member/reservations" element={<MemberReservations />} />
-          <Route path="/member/fines" element={<MemberFines />} />
           <Route
-  path="/member/payments"
-  element={<MemberPayments />}
-/>
-          <Route path="/member/profile" element={<MemberProfile />} />
+            path="/member/dashboard"
+            element={<MemberDashboard />}
+          />
+          <Route
+            path="/member/books"
+            element={<MemberBooks />}
+          />
+          <Route
+            path="/member/borrowed"
+            element={<MemberBorrowed />}
+          />
+          <Route
+            path="/member/reservations"
+            element={<MemberReservations />}
+          />
+          <Route
+            path="/member/fines"
+            element={<MemberFines />}
+          />
+          <Route
+            path="/member/payments"
+            element={<MemberPayments />}
+          />
+          <Route
+            path="/member/profile"
+            element={<MemberProfile />}
+          />
         </Route>
+
       </Routes>
     </BrowserRouter>
   );

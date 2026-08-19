@@ -1,2 +1,24 @@
 import api from "./api";
-export default { getAll: async () => (await api.get("/reservations/details")).data.reservations, create: async (data) => (await api.post("/reservations", data)).data, cancel: async (id) => (await api.put(`/reservations/cancel/${id}`)).data };
+
+const getAll = async () => {
+  return (await api.get("/reservations/details")).data.reservations;
+};
+
+const getPendingReservations = async () => {
+  return (await api.get("/reservations/pending")).data;
+};
+
+const create = async (data) => {
+  return (await api.post("/reservations", data)).data;
+};
+
+const cancel = async (id) => {
+  return (await api.put(`/reservations/cancel/${id}`)).data;
+};
+
+export default {
+  getAll,
+  getPendingReservations,
+  create,
+  cancel,
+};
