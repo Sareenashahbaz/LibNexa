@@ -1,6 +1,11 @@
 import api from "./api";
 
 const memberPortalService = {
+
+  // ==========================================
+  // MEMBER PROFILE
+  // ==========================================
+
   getProfile: async () => {
     const response = await api.get("/members/me");
     return response.data;
@@ -37,6 +42,11 @@ const memberPortalService = {
 
     return response.data;
   },
+
+
+  // ==========================================
+  // MEMBER BOOKS / BORROWING
+  // ==========================================
 
   getBorrowedBooks: async () => {
     const response = await api.get(
@@ -80,6 +90,11 @@ const memberPortalService = {
     return response.data;
   },
 
+
+  // ==========================================
+  // MEMBER PAYMENTS
+  // ==========================================
+
   getPayments: async () => {
     const response = await api.get(
       "/api/payments/my"
@@ -87,6 +102,22 @@ const memberPortalService = {
 
     return response.data;
   },
+
+
+  // ==========================================
+  // MEMBER CONTACT / HELP
+  // ==========================================
+
+  submitInquiry: async (data) => {
+    const response = await api.post(
+      "/api/contact-inquiries",
+      data
+    );
+
+    return response.data;
+  },
+
 };
+
 
 export default memberPortalService;

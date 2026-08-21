@@ -11,6 +11,7 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaCreditCard,
+  FaQuestionCircle,
 } from "react-icons/fa";
 
 import "./Sidebar.css";
@@ -58,6 +59,16 @@ const menuItems = [
     path: "/member/payments",
     icon: <FaCreditCard />,
   },
+
+  // ========================================
+  // CONTACT / NEED HELP
+  // ========================================
+
+  {
+    name: "Contact / Need Help",
+    path: "/member/contact",
+    icon: <FaQuestionCircle />,
+  },
 ];
 
 
@@ -69,14 +80,12 @@ function MemberSidebar({ collapsed, setCollapsed }) {
 
   const { logout } = useAuth();
 
-
   return (
     <aside
       className={`sidebar ${
         collapsed ? "sidebar-collapsed" : ""
       }`}
     >
-
 
       {/* ======================================
           SIDEBAR TOGGLE
@@ -102,13 +111,11 @@ function MemberSidebar({ collapsed, setCollapsed }) {
       </button>
 
 
-
       {/* ======================================
           SIDEBAR MAIN CONTENT
       ====================================== */}
 
       <div>
-
 
         {/* ====================================
             LIBNEXA BRAND
@@ -116,20 +123,16 @@ function MemberSidebar({ collapsed, setCollapsed }) {
 
         <div className="sidebar-logo">
 
-
-          {/* White logo container */}
-
           <div className="sidebar-logo-image-wrapper">
-<img
-  src={libnexaLogo}
-  alt="LibNexa"
-  className="sidebar-logo-image"
-/>
+
+            <img
+              src={libnexaLogo}
+              alt="LibNexa"
+              className="sidebar-logo-image"
+            />
 
           </div>
 
-
-          {/* Brand text */}
 
           <div className="logo-text">
 
@@ -143,9 +146,7 @@ function MemberSidebar({ collapsed, setCollapsed }) {
 
           </div>
 
-
         </div>
-
 
 
         {/* ====================================
@@ -185,9 +186,7 @@ function MemberSidebar({ collapsed, setCollapsed }) {
 
         </nav>
 
-
       </div>
-
 
 
       {/* ======================================
@@ -196,15 +195,18 @@ function MemberSidebar({ collapsed, setCollapsed }) {
 
       <div className="sidebar-footer">
 
-
         {/* Profile */}
 
         <NavLink
           to="/member/profile"
-          className="menu-item"
+          className={({ isActive }) =>
+            isActive
+              ? "menu-item active"
+              : "menu-item"
+          }
           title={
             collapsed
-              ? "Profile"
+              ? "Profile & Settings"
               : ""
           }
         >
@@ -216,7 +218,6 @@ function MemberSidebar({ collapsed, setCollapsed }) {
           </span>
 
         </NavLink>
-
 
 
         {/* Logout */}
@@ -240,9 +241,7 @@ function MemberSidebar({ collapsed, setCollapsed }) {
 
         </button>
 
-
       </div>
-
 
     </aside>
   );

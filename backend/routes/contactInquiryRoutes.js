@@ -77,8 +77,19 @@ router.get(
     authorizeRoles("Admin", "Librarian"),
     contactInquiryController.getLibrarians
 );
+ /*
+ ==================================================
+ MEMBER — CREATE CONTACT INQUIRY
+ ==================================================
+ */
 
-
+router.post(
+    "/member",
+    verifyToken,
+    authorizeRoles("Member"),
+    contactInquiryController.createInquiry
+);
+/* ================================================== MEMBER — GET OWN INQUIRIES ================================================== */ router.get( "/my", verifyToken, authorizeRoles("Member"), contactInquiryController.getMyInquiries );
 /*
 ==================================================
 ADMIN / LIBRARIAN — GET ONE INQUIRY

@@ -7,6 +7,7 @@ CREATE INQUIRY
 */
 
 const createInquiry = (
+    userId,
     name,
     email,
     subject,
@@ -17,17 +18,19 @@ const createInquiry = (
     const sql = `
         INSERT INTO contact_inquiries
         (
+            user_id,
             name,
             email,
             subject,
             message
         )
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?)
     `;
 
     db.query(
         sql,
         [
+            userId || null,
             name,
             email,
             subject,
@@ -261,6 +264,7 @@ const getLibrarians = (callback) => {
 
     db.query(sql, callback);
 };
+/* ================================================== GET MEMBER'S OWN INQUIRIES MEMBER ONLY ================================================== */ const getMyInquiries = ( userId, callback ) => { const sql = ` SELECT i.inquiry_id, i.name, i.email, i.subject, i.message, i.status, i.priority, i.assigned_to, i.admin_response, i.created_at, i.updated_at, i.responded_at, u.username AS assigned_username FROM contact_inquiries i LEFT JOIN users u ON i.assigned_to = u.user_id INNER JOIN members m ON LOWER(TRIM(m.email)) = LOWER(TRIM(i.email)) WHERE m.user_id = ? ORDER BY i.created_at DESC `; db.query( sql, [userId], callback ); };
 
 /*
 ==================================================
@@ -275,5 +279,6 @@ module.exports = {
     updateInquiry,
     getAssignedInquiries,
     getInquiryCounts,
-    getLibrarians
+    getLibrarians,
+    getMyInquiries
 };

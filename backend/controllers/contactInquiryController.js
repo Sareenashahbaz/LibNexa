@@ -2,9 +2,11 @@ const contactInquiryModel = require("../models/contactInquiryModel");
 const { sendEmail } = require("../services/emailService");
 
 
+
 /*
 ==================================================
 CREATE CONTACT INQUIRY
+PUBLIC / MEMBER
 ==================================================
 */
 
@@ -18,6 +20,12 @@ const createInquiry = (req, res) => {
     } = req.body;
 
 
+    /*
+    ------------------------------------------
+    Basic validation
+    ------------------------------------------
+    */
+
     if (
         !name ||
         !email ||
@@ -26,13 +34,42 @@ const createInquiry = (req, res) => {
     ) {
 
         return res.status(400).json({
-            message: "Name, email, subject and message are required."
+            message:
+                "Name, email, subject and message are required."
         });
 
     }
 
 
+    /*
+    ------------------------------------------
+    Optional authenticated member ID
+    ------------------------------------------
+
+    Public users:
+        req.user does not exist
+        → userId = null
+
+    Logged-in members:
+        req.user.user_id exists
+        → inquiry is linked to member
+    ------------------------------------------
+    */
+
+    const userId =
+        req.user?.role === "Member"
+            ? req.user.user_id
+            : null;
+
+
+    /*
+    ------------------------------------------
+    Create inquiry
+    ------------------------------------------
+    */
+
     contactInquiryModel.createInquiry(
+        userId,
         name.trim(),
         email.trim(),
         subject.trim(),
@@ -48,7 +85,8 @@ const createInquiry = (req, res) => {
                 );
 
                 return res.status(500).json({
-                    message: "Unable to submit your inquiry.",
+                    message:
+                        "Unable to submit your inquiry.",
                     error: err
                 });
 
@@ -68,7 +106,6 @@ const createInquiry = (req, res) => {
         }
     );
 };
-
 
 /*
 ==================================================
@@ -690,6 +727,17 @@ const getLibrarians = (req, res) => {
 
 };
 
+/*
+==================================================
+GET MEMBER'S OWN INQUIRIES
+MEMBER ONLY
+==================================================
+*/
+
+const getMyInquiries = (req, res) => { const userId = req.user.user_id; if (!userId) { return res.status(400).json({ message: "Unable to identify the member account." }); } contactInquiryModel.getMyInquiries( userId, (err, results) => { if (err) { console.error( "Get member inquiries error:", err ); return res.status(500).json({ message: "Unable to retrieve your inquiries.", error: err }); } return res.status(200).json({ message: "Your inquiries retrieved successfully.", count: results.length, inquiries: results }); } ); };
+
+
+
 
 /*
 ==================================================
@@ -711,6 +759,8 @@ module.exports = {
 
     getInquiryCounts,
 
-    getLibrarians
+    getLibrarians,
+
+    getMyInquiries
 
 };
