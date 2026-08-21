@@ -208,7 +208,25 @@ const updateUserProfileImage = (userId, imagePath, callback) => {
     `;
     db.query(sql, [imagePath, userId], callback);
 };
+// ==========================================
+// GET ALL LIBRARIANS
+// ==========================================
 
+const getAllLibrarians = (callback) => {
+
+    const sql = `
+        SELECT
+            user_id,
+            username,
+            role
+        FROM users
+        WHERE role = 'Librarian'
+        ORDER BY username ASC
+    `;
+
+    db.query(sql, callback);
+
+};
 // ==========================================
 // EXPORT
 // ==========================================
@@ -229,7 +247,9 @@ module.exports = {
 
     updateUserProfile,
 
-    updateUserProfileImage
+    updateUserProfileImage,
+    
+    getAllLibrarians
 
 };
 

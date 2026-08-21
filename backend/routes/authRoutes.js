@@ -1,4 +1,3 @@
-
 const express = require('express');
 
 const router = express.Router();
@@ -7,7 +6,12 @@ const authController = require('../controllers/authController');
 
 const verifyToken =
     require('../middleware/authMiddleware');
-const uploadProfileImage = require('../middleware/uploadMiddleware');
+
+const authorizeRoles =
+    require('../middleware/roleMiddleware');
+
+const uploadProfileImage =
+    require('../middleware/uploadMiddleware');
 
 
 // ==========================================
@@ -18,7 +22,6 @@ router.post(
     '/register',
     authController.register
 );
-
 
 router.post(
     '/login',
@@ -56,5 +59,16 @@ router.post(
 );
 
 
-module.exports = router;
+// ==========================================
+// ADMIN — GET LIBRARIANS
+// ==========================================
 
+router.get(
+    '/librarians',
+    verifyToken,
+    authorizeRoles('Admin'),
+    authController.getAllLibrarians
+);
+
+
+module.exports = router;

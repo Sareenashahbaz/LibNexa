@@ -11,6 +11,7 @@ import {
   FaCog,
   FaSignOutAlt,
   FaHome,
+  FaEnvelope,
   FaChevronLeft,
   FaChevronRight,
 } from "react-icons/fa";
@@ -61,6 +62,11 @@ const menuItems = [
   },
 
   {
+    name: "Contact Inquiries",
+    path: "/inquiries",
+    icon: <FaEnvelope />,
+  },
+  {
     name: "Reports",
     path: "/reports",
     icon: <FaChartBar />,
@@ -71,6 +77,8 @@ const menuItems = [
     path: "/intelligence",
     icon: <FaRobot />,
   },
+
+
 ];
 
 
@@ -86,7 +94,9 @@ function Sidebar({ collapsed, setCollapsed }) {
       }`}
     >
 
-      {/* Toggle Button */}
+      {/* =====================================
+          TOGGLE BUTTON
+      ====================================== */}
 
       <button
         className="sidebar-toggle"
@@ -186,7 +196,6 @@ function Sidebar({ collapsed, setCollapsed }) {
           title={
             collapsed
               ? "Settings"
-              
               : ""
           }
         >

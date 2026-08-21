@@ -11,6 +11,7 @@ import Members from "../pages/members/Members";
 import Transactions from "../pages/transactions/Transactions";
 import Reservations from "../pages/reservations/Reservations";
 import Fines from "../pages/fines/Fines";
+import Inquiries from "../pages/inquiries/Inquiries";
 import Reports from "../pages/reports/Reports";
 import Intelligence from "../pages/intelligence/Intelligence";
 import Settings from "../pages/settings/Settings";
@@ -39,6 +40,7 @@ import MemberPayments from "../pages/member/MemberPayments";
 // Librarian portal
 import LibrarianDashboard from "../pages/librarian/LibrarianDashboard";
 import LibrarianMembers from "../pages/librarian/LibrarianMembers";
+import LibrarianInquiries from "../pages/librarian/LibrarianInquiries";
 
 function AppRoutes() {
   return (
@@ -75,6 +77,8 @@ function AppRoutes() {
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/reservations" element={<Reservations />} />
           <Route path="/fines" element={<Fines />} />
+          <Route path="/inquiries" element={<Inquiries />} />
+          <Route path="/contact-inquiries" element={<Inquiries />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/intelligence" element={<Intelligence />} />
           <Route path="/settings" element={<Settings />} />
@@ -111,6 +115,10 @@ function AppRoutes() {
 <Route
   path="/librarian/fines"
   element={<Fines />}
+/>
+<Route
+  path="/librarian/inquiries"
+  element={<LibrarianInquiries />}
 />
 <Route
   path="/librarian/settings"

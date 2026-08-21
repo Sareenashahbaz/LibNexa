@@ -437,12 +437,41 @@ const uploadProfileImage = (req, res) => {
         });
     });
 };
+// ==========================================
+// GET ALL LIBRARIANS
+// ==========================================
 
+const getAllLibrarians = (req, res) => {
+
+    Auth.getAllLibrarians((err, librarians) => {
+
+        if (err) {
+
+            console.error(
+                "Get librarians error:",
+                err
+            );
+
+            return res.status(500).json({
+                message: "Unable to fetch librarians"
+            });
+
+        }
+
+        return res.status(200).json({
+            message: "Librarians fetched successfully",
+            librarians
+        });
+
+    });
+
+};
 module.exports = {
     register,
     login,
     changePassword,
     getProfile,
     updateProfile,
-    uploadProfileImage
+    uploadProfileImage,
+    getAllLibrarians
 };

@@ -12,6 +12,8 @@ import {
 import PublicNavbar from "../../components/public/PublicNavbar";
 import PublicFooter from "../../components/public/PublicFooter";
 
+import contactInquiryService from "../../services/contactInquiryService";
+
 import "./Contact.css";
 
 function Contact() {
@@ -23,6 +25,8 @@ function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -35,23 +39,43 @@ function Contact() {
     if (submitted) {
       setSubmitted(false);
     }
+
+    if (error) {
+      setError("");
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    /*
-     * Contact form backend integration can be connected later.
-     * For now, this handles the frontend submission flow.
-     */
-    setSubmitted(true);
+    setSubmitted(false);
+    setError("");
+    setLoading(true);
 
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+    try {
+      await contactInquiryService.submitInquiry(formData);
+
+      setSubmitted(true);
+
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch (err) {
+      console.error("Contact inquiry submission error:", err);
+
+      const backendMessage =
+        err?.response?.data?.message;
+
+      setError(
+        backendMessage ||
+          "Unable to submit your message. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -220,6 +244,8 @@ function Contact() {
               </div>
 
 
+              {/* SUCCESS MESSAGE */}
+
               {submitted && (
                 <div
                   className="public-contact-success"
@@ -231,6 +257,23 @@ function Contact() {
                   <span>
                     Your message has been recorded successfully.
                     We will get back to you soon.
+                  </span>
+                </div>
+              )}
+
+
+              {/* ERROR MESSAGE */}
+
+              {error && (
+                <div
+                  className="public-contact-success"
+                  role="alert"
+                  aria-live="assertive"
+                >
+                  <strong>Unable to send message.</strong>
+
+                  <span>
+                    {error}
                   </span>
                 </div>
               )}
@@ -260,6 +303,7 @@ function Contact() {
                       placeholder="Enter your name"
                       autoComplete="name"
                       required
+                      disabled={loading}
                     />
 
                   </div>
@@ -280,6 +324,7 @@ function Contact() {
                       placeholder="you@example.com"
                       autoComplete="email"
                       required
+                      disabled={loading}
                     />
 
                   </div>
@@ -303,6 +348,7 @@ function Contact() {
                     onChange={handleChange}
                     placeholder="What would you like to ask?"
                     required
+                    disabled={loading}
                   />
 
                 </div>
@@ -324,6 +370,7 @@ function Contact() {
                     placeholder="Write your message here..."
                     rows="6"
                     required
+                    disabled={loading}
                   />
 
                 </div>
@@ -334,12 +381,15 @@ function Contact() {
                 <button
                   type="submit"
                   className="public-contact-submit"
+                  disabled={loading}
                 >
                   <span>
-                    Send Message
+                    {loading
+                      ? "Sending..."
+                      : "Send Message"}
                   </span>
 
-                  <FaPaperPlane />
+                  {!loading && <FaPaperPlane />}
                 </button>
 
               </form>

@@ -1,0 +1,1371 @@
+/* =========================================================
+   LIBRARIAN INQUIRIES
+   LibNexa — Professional Academic SaaS UI
+   ========================================================= */
+
+.librarian-inquiries-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px;
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.librarian-inquiries-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.librarian-inquiries-title-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.librarian-inquiries-title-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eaf2ff;
+  color: #2563eb;
+
+  font-size: 20px;
+}
+
+.librarian-inquiries-header h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+  color: #172033;
+  letter-spacing: -0.4px;
+}
+
+.librarian-inquiries-header p {
+  margin: 5px 0 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.librarian-inquiry-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 13px 16px;
+  margin-bottom: 20px;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.librarian-inquiry-alert.error {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+.librarian-inquiry-alert.success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.librarian-inquiry-alert button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   STATISTICS
+   ========================================================= */
+
+.librarian-inquiry-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.librarian-inquiry-stat-card {
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+
+  padding: 18px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.librarian-inquiry-stat-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+
+  border-radius: 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 17px;
+}
+
+.librarian-inquiry-stat-icon.total {
+  background: #eaf2ff;
+  color: #2563eb;
+}
+
+.librarian-inquiry-stat-icon.new {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.librarian-inquiry-stat-icon.progress {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.librarian-inquiry-stat-icon.replied {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.librarian-inquiry-stat-icon.resolved {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.librarian-inquiry-stat-card span {
+  display: block;
+
+  color: #718096;
+  font-size: 12px;
+  font-weight: 500;
+
+  margin-bottom: 3px;
+}
+
+.librarian-inquiry-stat-card strong {
+  display: block;
+
+  color: #172033;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   TOOLBAR
+   ========================================================= */
+
+.librarian-inquiry-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  background: #ffffff;
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+
+  padding: 15px;
+  margin-bottom: 18px;
+
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.librarian-inquiry-search {
+  flex: 1;
+
+  min-width: 240px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 0 13px;
+
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+
+  background: #fafbfc;
+
+  color: #94a3b8;
+}
+
+.librarian-inquiry-search:focus-within {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.librarian-inquiry-search input {
+  width: 100%;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.librarian-inquiry-search input::placeholder {
+  color: #94a3b8;
+}
+
+.librarian-inquiry-filter {
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 0 11px;
+
+  border: 1px solid #dfe5ee;
+  border-radius: 9px;
+
+  background: #fafbfc;
+
+  color: #64748b;
+}
+
+.librarian-inquiry-filter select {
+  height: 100%;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: #334155;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
+.librarian-inquiry-table-card {
+  background: #ffffff;
+
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.librarian-inquiry-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 19px 20px;
+
+  border-bottom: 1px solid #edf0f5;
+}
+
+.librarian-inquiry-table-header h2 {
+  margin: 0;
+
+  color: #172033;
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.librarian-inquiry-table-header span {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #8792a5;
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.librarian-inquiry-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.librarian-inquiry-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  min-width: 980px;
+}
+
+.librarian-inquiry-table thead {
+  background: #f8fafc;
+}
+
+.librarian-inquiry-table th {
+  padding: 12px 17px;
+
+  text-align: left;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+
+  border-bottom: 1px solid #e9edf3;
+
+  white-space: nowrap;
+}
+
+.librarian-inquiry-table td {
+  padding: 15px 17px;
+
+  color: #334155;
+
+  font-size: 13px;
+
+  border-bottom: 1px solid #edf0f4;
+
+  vertical-align: middle;
+}
+
+.librarian-inquiry-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.librarian-inquiry-table tbody tr:hover {
+  background: #fafcff;
+}
+
+.librarian-inquiry-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* =========================================================
+   PERSON
+   ========================================================= */
+
+.librarian-inquiry-person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  min-width: 190px;
+}
+
+.librarian-inquiry-avatar {
+  width: 37px;
+  height: 37px;
+  min-width: 37px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eaf2ff;
+  color: #2563eb;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.librarian-inquiry-person strong {
+  display: block;
+
+  color: #1e293b;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.librarian-inquiry-person span {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #8a95a7;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   SUBJECT
+   ========================================================= */
+
+.librarian-inquiry-subject {
+  max-width: 250px;
+}
+
+.librarian-inquiry-subject strong {
+  display: block;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: #1e293b;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.librarian-inquiry-subject span {
+  display: block;
+
+  margin-top: 4px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: #8a95a7;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   BADGES
+   ========================================================= */
+
+.librarian-inquiry-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 5px 9px;
+
+  border-radius: 999px;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+
+/* Priority */
+
+.librarian-inquiry-badge.priority-low {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.librarian-inquiry-badge.priority-normal {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.librarian-inquiry-badge.priority-high {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.librarian-inquiry-badge.priority-urgent {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+
+/* Status */
+
+.librarian-inquiry-badge.status-new {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.librarian-inquiry-badge.status-in-progress {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.librarian-inquiry-badge.status-replied {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.librarian-inquiry-badge.status-resolved {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.librarian-inquiry-badge.status-archived {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+
+/* =========================================================
+   DATE
+   ========================================================= */
+
+.librarian-inquiry-date {
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   VIEW BUTTON
+   ========================================================= */
+
+.librarian-view-inquiry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  height: 34px;
+
+  padding: 0 12px;
+
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #2563eb;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.librarian-view-inquiry-btn:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.librarian-view-inquiry-btn:active {
+  transform: translateY(1px);
+}
+
+
+/* =========================================================
+   EMPTY / LOADING STATE
+   ========================================================= */
+
+.librarian-inquiry-state {
+  min-height: 260px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 35px 20px;
+
+  color: #94a3b8;
+
+  text-align: center;
+}
+
+.librarian-inquiry-state > svg {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.librarian-inquiry-state h3 {
+  margin: 0 0 5px;
+
+  color: #475569;
+
+  font-size: 16px;
+}
+
+.librarian-inquiry-state p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+.librarian-inquiry-spinner {
+  width: 30px;
+  height: 30px;
+
+  border: 3px solid #e2e8f0;
+  border-top-color: #2563eb;
+
+  border-radius: 50%;
+
+  animation: librarianInquirySpin 0.8s linear infinite;
+
+  margin-bottom: 13px;
+}
+
+@keyframes librarianInquirySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   MODAL OVERLAY
+   ========================================================= */
+
+.librarian-inquiry-modal-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(15, 23, 42, 0.48);
+
+  backdrop-filter: blur(3px);
+}
+
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+
+.librarian-inquiry-modal {
+  width: min(820px, 100%);
+
+  max-height: calc(100vh - 48px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 20px 50px rgba(15, 23, 42, 0.18),
+    0 5px 15px rgba(15, 23, 42, 0.08);
+}
+
+
+/* =========================================================
+   MODAL HEADER
+   ========================================================= */
+
+.librarian-inquiry-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  padding: 21px 23px;
+
+  border-bottom: 1px solid #e9edf3;
+}
+
+.librarian-inquiry-modal-header > div > span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #2563eb;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.librarian-inquiry-modal-header h2 {
+  margin: 0;
+
+  color: #172033;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.librarian-inquiry-modal-close {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #f8fafc;
+  color: #64748b;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.librarian-inquiry-modal-close:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+
+/* =========================================================
+   MODAL BODY
+   ========================================================= */
+
+.librarian-inquiry-modal-body {
+  overflow-y: auto;
+
+  padding: 22px 23px;
+}
+
+.librarian-inquiry-detail-section {
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.librarian-inquiry-detail-section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+
+  border-bottom: none;
+}
+
+.librarian-inquiry-detail-section h3 {
+  margin: 0 0 14px;
+
+  color: #334155;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   CONTACT INFO
+   ========================================================= */
+
+.librarian-contact-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 14px;
+}
+
+.librarian-contact-info-grid > div {
+  padding: 13px;
+
+  border: 1px solid #edf0f4;
+  border-radius: 9px;
+
+  background: #fafbfc;
+}
+
+.librarian-contact-info-grid span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #94a3b8;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.librarian-contact-info-grid strong {
+  display: block;
+
+  color: #334155;
+
+  font-size: 13px;
+
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   MESSAGE
+   ========================================================= */
+
+.librarian-inquiry-message-box {
+  padding: 15px;
+
+  min-height: 90px;
+
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   MANAGEMENT
+   ========================================================= */
+
+.librarian-inquiry-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 15px;
+}
+
+.librarian-inquiry-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.librarian-inquiry-field label {
+  margin-bottom: 7px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.librarian-inquiry-field input,
+.librarian-inquiry-field select,
+.librarian-inquiry-field textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.librarian-inquiry-field input,
+.librarian-inquiry-field select {
+  height: 40px;
+
+  padding: 0 11px;
+}
+
+.librarian-inquiry-field textarea {
+  padding: 11px;
+
+  resize: vertical;
+
+  line-height: 1.6;
+}
+
+.librarian-inquiry-field input:focus,
+.librarian-inquiry-field select:focus,
+.librarian-inquiry-field textarea:focus {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.librarian-inquiry-field small {
+  margin-top: 6px;
+
+  color: #94a3b8;
+
+  font-size: 10px;
+}
+
+.librarian-response-field {
+  margin-top: 15px;
+}
+
+
+/* =========================================================
+   READ-ONLY ASSIGNMENT
+   ========================================================= */
+
+.librarian-assignment-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  min-height: 40px;
+
+  padding: 0 12px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  background: #f8fafc;
+
+  color: #475569;
+
+  font-size: 13px;
+}
+
+.librarian-assignment-info svg {
+  color: #2563eb;
+}
+
+.librarian-assignment-info.unassigned {
+  color: #94a3b8;
+}
+
+
+/* =========================================================
+   METADATA
+   ========================================================= */
+
+.librarian-inquiry-meta-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.librarian-inquiry-meta-grid > div {
+  padding: 12px;
+
+  border-radius: 9px;
+
+  background: #f8fafc;
+}
+
+.librarian-inquiry-meta-grid span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #94a3b8;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+}
+
+.librarian-inquiry-meta-grid strong {
+  display: block;
+
+  color: #475569;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   MODAL FOOTER
+   ========================================================= */
+
+.librarian-inquiry-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  padding: 15px 23px;
+
+  border-top: 1px solid #e9edf3;
+
+  background: #ffffff;
+}
+
+.librarian-secondary-action-btn,
+.librarian-primary-action-btn {
+  height: 39px;
+
+  padding: 0 17px;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.librarian-secondary-action-btn {
+  border: 1px solid #dbe3ec;
+
+  background: #ffffff;
+
+  color: #475569;
+}
+
+.librarian-secondary-action-btn:hover {
+  background: #f8fafc;
+}
+
+.librarian-primary-action-btn {
+  border: 1px solid #2563eb;
+
+  background: #2563eb;
+
+  color: #ffffff;
+}
+
+.librarian-primary-action-btn:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.librarian-secondary-action-btn:active,
+.librarian-primary-action-btn:active {
+  transform: translateY(1px);
+}
+
+.librarian-secondary-action-btn:disabled,
+.librarian-primary-action-btn:disabled,
+.librarian-inquiry-modal-close:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+.dark-theme .librarian-inquiries-page {
+  color: #e2e8f0;
+}
+
+.dark-theme .librarian-inquiries-header h1,
+.dark-theme .librarian-inquiry-stat-card strong,
+.dark-theme .librarian-inquiry-table-header h2,
+.dark-theme .librarian-inquiry-person strong,
+.dark-theme .librarian-inquiry-subject strong,
+.dark-theme .librarian-inquiry-modal-header h2 {
+  color: #f1f5f9;
+}
+
+.dark-theme .librarian-inquiries-header p,
+.dark-theme .librarian-inquiry-stat-card span,
+.dark-theme .librarian-inquiry-table-header span {
+  color: #94a3b8;
+}
+
+.dark-theme .librarian-inquiry-stat-card,
+.dark-theme .librarian-inquiry-toolbar,
+.dark-theme .librarian-inquiry-table-card,
+.dark-theme .librarian-inquiry-modal {
+  background: #111827;
+  border-color: #263244;
+}
+
+.dark-theme .librarian-inquiry-table thead {
+  background: #172033;
+}
+
+.dark-theme .librarian-inquiry-table th {
+  color: #94a3b8;
+  border-color: #263244;
+}
+
+.dark-theme .librarian-inquiry-table td {
+  color: #cbd5e1;
+  border-color: #263244;
+}
+
+.dark-theme .librarian-inquiry-table tbody tr:hover {
+  background: #172033;
+}
+
+.dark-theme .librarian-inquiry-search,
+.dark-theme .librarian-inquiry-filter {
+  background: #172033;
+  border-color: #334155;
+}
+
+.dark-theme .librarian-inquiry-search input,
+.dark-theme .librarian-inquiry-filter select {
+  color: #e2e8f0;
+}
+
+.dark-theme .librarian-inquiry-search input::placeholder {
+  color: #64748b;
+}
+
+.dark-theme .librarian-inquiry-modal-header,
+.dark-theme .librarian-inquiry-modal-footer {
+  border-color: #263244;
+  background: #111827;
+}
+
+.dark-theme .librarian-inquiry-detail-section {
+  border-color: #263244;
+}
+
+.dark-theme .librarian-contact-info-grid > div,
+.dark-theme .librarian-inquiry-message-box,
+.dark-theme .librarian-inquiry-meta-grid > div,
+.dark-theme .librarian-assignment-info {
+  background: #172033;
+  border-color: #334155;
+}
+
+.dark-theme .librarian-contact-info-grid strong,
+.dark-theme .librarian-inquiry-meta-grid strong,
+.dark-theme .librarian-inquiry-message-box {
+  color: #cbd5e1;
+}
+
+.dark-theme .librarian-inquiry-detail-section h3,
+.dark-theme .librarian-inquiry-field label {
+  color: #cbd5e1;
+}
+
+.dark-theme .librarian-inquiry-field input,
+.dark-theme .librarian-inquiry-field select,
+.dark-theme .librarian-inquiry-field textarea {
+  background: #172033;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.dark-theme .librarian-secondary-action-btn {
+  background: #172033;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+.dark-theme .librarian-inquiry-modal-close {
+  background: #172033;
+  color: #94a3b8;
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .librarian-inquiry-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .librarian-inquiry-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .librarian-inquiry-search {
+    flex-basis: 100%;
+  }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  .librarian-inquiries-page {
+    padding: 18px 14px;
+  }
+
+  .librarian-inquiries-header {
+    margin-bottom: 20px;
+  }
+
+  .librarian-inquiries-title-row {
+    gap: 11px;
+  }
+
+  .librarian-inquiries-title-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 17px;
+  }
+
+  .librarian-inquiries-header h1 {
+    font-size: 22px;
+  }
+
+  .librarian-inquiries-header p {
+    font-size: 12px;
+  }
+
+  .librarian-inquiry-stat-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .librarian-inquiry-toolbar {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .librarian-inquiry-search {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .librarian-inquiry-filter {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .librarian-inquiry-filter select {
+    width: 100%;
+  }
+
+  .librarian-inquiry-table-card {
+    border-radius: 11px;
+  }
+
+  .librarian-inquiry-modal-overlay {
+    padding: 10px;
+  }
+
+  .librarian-inquiry-modal {
+    max-height: calc(100vh - 20px);
+    border-radius: 13px;
+  }
+
+  .librarian-inquiry-modal-header {
+    padding: 17px;
+  }
+
+  .librarian-inquiry-modal-body {
+    padding: 17px;
+  }
+
+  .librarian-inquiry-modal-footer {
+    padding: 13px 17px;
+  }
+
+  .librarian-contact-info-grid,
+  .librarian-inquiry-edit-grid,
+  .librarian-inquiry-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 450px) {
+
+  .librarian-inquiries-page {
+    padding: 14px 10px;
+  }
+
+  .librarian-inquiry-toolbar {
+    display: block;
+  }
+
+  .librarian-inquiry-search {
+    margin-bottom: 9px;
+  }
+
+  .librarian-inquiry-filter {
+    width: 100%;
+    margin-bottom: 9px;
+    box-sizing: border-box;
+  }
+
+  .librarian-inquiry-filter:last-child {
+    margin-bottom: 0;
+  }
+
+  .librarian-inquiry-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .librarian-secondary-action-btn,
+  .librarian-primary-action-btn {
+    width: 100%;
+  }
+
+}

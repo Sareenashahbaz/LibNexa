@@ -1,5 +1,5 @@
 const nodemailer = require('nodemailer');
-
+console.log("EMAIL SERVICE LOADED");
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {

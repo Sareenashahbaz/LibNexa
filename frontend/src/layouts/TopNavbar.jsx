@@ -21,6 +21,8 @@ const titles = {
   "/transactions": "Transactions",
   "/reservations": "Reservations",
   "/fines": "Fines",
+  "/inquiries": "Contact Inquiries",
+  "/contact-inquiries": "Contact Inquiries",
   "/reports": "Reports",
   "/intelligence": "Intelligence",
   "/settings": "Settings",
@@ -32,6 +34,8 @@ const titles = {
   "/librarian/transactions": "Transactions",
   "/librarian/reservations": "Reservations",
   "/librarian/fines": "Fines",
+  "/librarian/inquiries": "Contact Inquiries",
+  "/librarian/contact-inquiries": "Contact Inquiries",
   "/librarian/settings": "Settings",
 
   // Member
@@ -302,6 +306,10 @@ function TopNavbar() {
       "/transactions": "/librarian/transactions",
       "/reservations": "/librarian/reservations",
       "/fines": "/librarian/fines",
+      "/inquiries": "/librarian/inquiries",
+      "/contact-inquiries": "/librarian/inquiries",
+      "/librarian/inquiries": "/librarian/inquiries",
+      "/librarian/contact-inquiries": "/librarian/inquiries",
       "/settings": "/librarian/settings",
     };
 

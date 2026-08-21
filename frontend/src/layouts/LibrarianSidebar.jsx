@@ -10,8 +10,10 @@ import {
   FaHome,
   FaChevronLeft,
   FaChevronRight,
+  FaEnvelope,
+  FaCog,
 } from "react-icons/fa";
-import { FaCog } from "react-icons/fa";
+
 import "./Sidebar.css";
 
 import useAuth from "../hooks/useAuth";
@@ -51,10 +53,15 @@ const menuItems = [
     icon: <FaMoneyBillWave />,
   },
   {
-  name: "Settings",
-  path: "/librarian/settings",
-  icon: <FaCog />,
-}
+    name: "Contact Inquiries",
+    path: "/librarian/inquiries",
+    icon: <FaEnvelope />,
+  },
+  {
+    name: "Settings",
+    path: "/librarian/settings",
+    icon: <FaCog />,
+  },
 ];
 
 function LibrarianSidebar({ collapsed, setCollapsed }) {
@@ -99,7 +106,9 @@ function LibrarianSidebar({ collapsed, setCollapsed }) {
               to={item.path}
               title={collapsed ? item.name : ""}
               className={({ isActive }) =>
-                isActive ? "menu-item active" : "menu-item"
+                isActive
+                  ? "menu-item active"
+                  : "menu-item"
               }
             >
               <span className="menu-icon">

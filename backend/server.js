@@ -24,15 +24,14 @@ const { startReminderJob } = require('./jobs/reminderJob');
 const intelligenceRoutes = require('./routes/intelligenceRoutes');
 const paymentRoutes = require("./routes/paymentRoutes");
 const librarianDashboardRoutes = require("./routes/librarianDashboardRoutes");
-
 const settingsRoutes = require('./routes/settingsRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const contactInquiryRoutes = require('./routes/contactInquiryRoutes');
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
 
 // Routes
 app.use('/auth', authRoutes);
@@ -49,16 +48,22 @@ app.use('/intelligence', intelligenceRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/notifications', notificationRoutes);
+
 app.use(
     '/uploads',
     express.static(
         path.join(__dirname, 'uploads')
     )
 );
+
 app.use("/librarian-dashboard", librarianDashboardRoutes);
+
+// Contact Inquiry Routes
+app.use('/api/contact-inquiries', contactInquiryRoutes);
 
 // Server
 app.listen(process.env.PORT, () => {
     console.log(`Server running on port ${process.env.PORT}`);
 });
+
 startReminderJob();
