@@ -74,10 +74,15 @@ const memberPortalService = {
 
   borrowBook: async (data) => {
     const response = await api.post(
-      "/transactions/issue",
+      "/transactions/request",
       data
     );
 
+    return response.data;
+  },
+
+  requestExtension: async (transactionId, data) => {
+    const response = await api.post(`/transactions/${transactionId}/extension-requests`, data);
     return response.data;
   },
 

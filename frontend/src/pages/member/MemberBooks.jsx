@@ -101,14 +101,11 @@ function MemberBooks() {
     try {
       setBorrowing(book.book_id);
 
-      const borrowData = {
-        member_id: member.member_id,
-        book_id: book.book_id,
-      };
+      const borrowData = { book_id: book.book_id };
 
       await memberPortalService.borrowBook(borrowData);
 
-      alert("Book borrowed successfully");
+      alert("Borrow request submitted. It is pending library issuance and is not yet officially borrowed.");
 
       loadBooks();
     } catch (error) {
@@ -152,7 +149,7 @@ function MemberBooks() {
     <section className="resource-page">
       <PageHeader
         title="Explore Books"
-        description="Search and borrow books available in the library catalogue."
+        description="Search the catalogue and request books for library issuance."
       />
 
       <Card>
@@ -251,8 +248,8 @@ function MemberBooks() {
                       }
                     >
                       {borrowing === book.book_id
-                        ? "Borrowing..."
-                        : "Borrow Book"}
+                        ? "Requesting..."
+                        : "Request to Borrow"}
                     </button>
                   ) : (
                     <button

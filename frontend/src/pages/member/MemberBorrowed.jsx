@@ -7,6 +7,7 @@ import "./MemberBorrowed.css";
 function MemberBorrowed() {
   const [borrowedBooks, setBorrowedBooks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [extensionDates, setExtensionDates] = useState({});
 
   // Backend base URL for book cover images
   const API_BASE_URL = "http://localhost:5000";
@@ -113,6 +114,19 @@ function MemberBorrowed() {
     }
   ).length;
 
+  const requestExtension = async (book) => {
+    const requested_due_date = extensionDates[book.transaction_id];
+    if (!requested_due_date) return alert("Choose a requested due date first.");
+    try {
+      await memberPortalService.requestExtension(book.transaction_id, { requested_due_date });
+      alert("Extension request submitted for staff review.");
+      const data = await memberPortalService.getBorrowedBooks();
+      setBorrowedBooks(Array.isArray(data) ? data : []);
+    } catch (error) {
+      alert(error.response?.data?.message || "Unable to request an extension.");
+    }
+  };
+
   return (
     <section className="resource-page">
       <PageHeader
@@ -187,9 +201,7 @@ function MemberBorrowed() {
                     <h3>{book.title}</h3>
 
                     <span className="loan-status">
-                      {book.return_date
-                        ? "Returned"
-                        : "Active Loan"}
+                      {book.status}
                     </span>
                   </div>
 
@@ -230,6 +242,14 @@ function MemberBorrowed() {
                           book.due_date
                         ).text
                       }
+                    </div>
+                  )}
+                  <p><small>Extension:</small> {book.extension_status || "None requested"}</p>
+                  {book.extension_status === "Rejected" && book.reviewer_reason && <p>{book.reviewer_reason}</p>}
+                  {book.extension_status !== "Pending" && (
+                    <div className="borrow-info">
+                      <input type="date" min={String(book.due_date).slice(0, 10)} value={extensionDates[book.transaction_id] || ""} onChange={(event) => setExtensionDates({ ...extensionDates, [book.transaction_id]: event.target.value })} />
+                      <button className="book-action-btn" onClick={() => requestExtension(book)}>Request Extension</button>
                     </div>
                   )}
                 </div>

@@ -8,8 +8,8 @@ const getRecentTransactions = async () => {
   return (await api.get("/transactions/recent")).data;
 };
 
-const issue = async (data) => {
-  return (await api.post("/transactions/issue", data)).data;
+const issue = async (id) => {
+  return (await api.put(`/transactions/${id}/issue`)).data;
 };
 
 const returnBook = async (id) => {
