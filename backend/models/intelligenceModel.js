@@ -14,6 +14,7 @@ const getCategoryDemand = (callback) => {
         FROM transactions bt
         INNER JOIN books b
             ON bt.book_id = b.book_id
+        WHERE bt.status IN ('Issued', 'Returned', 'Overdue')
         GROUP BY b.category
         ORDER BY borrow_count DESC
     `;
@@ -45,7 +46,7 @@ const getAcquisitionSuggestions = (callback) => {
             b.title,
             b.category,
             b.available_copies
-        HAVING COUNT(bt.transaction_id) >= 2
+        HAVING SUM(CASE WHEN bt.status IN ('Issued', 'Returned', 'Overdue') THEN 1 ELSE 0 END) >= 2
         ORDER BY borrow_count DESC
     `;
 
@@ -79,7 +80,7 @@ const getAcquisitionData = (callback) => {
                 (
                     SELECT COUNT(*)
                     FROM transactions bt
-                    WHERE bt.book_id = b.book_id
+                    WHERE bt.book_id = b.book_id AND bt.status IN ('Issued', 'Returned', 'Overdue')
                 ),
                 0
             ) AS borrow_count,

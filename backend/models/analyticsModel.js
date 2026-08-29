@@ -35,7 +35,7 @@ const getPopularBooks = (callback) => {
         FROM books b
         JOIN transactions bt
             ON b.book_id = bt.book_id
-        WHERE b.status = 'Active'
+        WHERE b.status = 'Active' AND bt.status IN ('Issued', 'Returned', 'Overdue')
         GROUP BY b.book_id, b.title, b.author
         ORDER BY borrow_count DESC
         LIMIT 5
@@ -50,6 +50,7 @@ const getBorrowTrends = (callback) => {
             DATE_FORMAT(issue_date, '%Y-%m') AS month,
             COUNT(*) AS total_borrows
         FROM transactions
+        WHERE status IN ('Issued', 'Returned', 'Overdue')
         GROUP BY DATE_FORMAT(issue_date, '%Y-%m')
         ORDER BY month ASC
     `;

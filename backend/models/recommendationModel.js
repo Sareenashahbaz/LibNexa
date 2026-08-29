@@ -11,7 +11,7 @@ const getMostBorrowedBooks = (callback) => {
 FROM books b
 JOIN transactions t
     ON b.book_id = t.book_id
-WHERE b.status = 'Active'
+WHERE b.status = 'Active' AND t.status IN ('Issued', 'Returned', 'Overdue')
 GROUP BY b.book_id
 ORDER BY borrow_count DESC
 LIMIT 10
@@ -32,7 +32,7 @@ const getPopularBooks = (callback) => {
 FROM books b
 JOIN transactions t
     ON b.book_id = t.book_id
-WHERE b.status = 'Active'
+WHERE b.status = 'Active' AND t.status IN ('Issued', 'Returned', 'Overdue')
 GROUP BY b.book_id
 ORDER BY borrow_count DESC
 LIMIT 10
@@ -49,7 +49,7 @@ const getFavoriteCategory = (memberId, callback) => {
         FROM transactions t
         JOIN books b
             ON t.book_id = b.book_id
-        WHERE t.member_id = ?
+        WHERE t.member_id = ? AND t.status IN ('Issued', 'Returned', 'Overdue')
         GROUP BY b.category
         ORDER BY total DESC
         LIMIT 1
@@ -75,7 +75,7 @@ const getRecommendedBooks = (memberId, category, callback) => {
         AND book_id NOT IN (
             SELECT book_id
             FROM transactions
-            WHERE member_id = ?
+            WHERE member_id = ? AND status IN ('Issued', 'Returned', 'Overdue')
         )
         LIMIT 10
     `;

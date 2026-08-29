@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const verifyToken = require('../middleware/authMiddleware');
+const authorizeRoles = require('../middleware/roleMiddleware');
+const controller = require('../controllers/extensionRequestController');
+router.post('/transactions/:id/extension-requests', verifyToken, authorizeRoles('Member'), controller.request);
+router.get('/extension-requests/my', verifyToken, authorizeRoles('Member'), controller.mine);
+router.get('/extension-requests/pending', verifyToken, authorizeRoles('Admin', 'Librarian'), controller.pending);
+router.put('/extension-requests/:id/approve', verifyToken, authorizeRoles('Admin', 'Librarian'), controller.approve);
+router.put('/extension-requests/:id/reject', verifyToken, authorizeRoles('Admin', 'Librarian'), controller.reject);
+module.exports = router;

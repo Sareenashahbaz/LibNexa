@@ -29,6 +29,7 @@ const librarianDashboardRoutes = require("./routes/librarianDashboardRoutes");
 const settingsRoutes = require('./routes/settingsRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const contactInquiryRoutes = require('./routes/contactInquiryRoutes');
+const extensionRequestRoutes = require('./routes/extensionRequestRoutes');
 
 // Middleware
 app.use(cors());
@@ -50,6 +51,7 @@ app.use('/intelligence', intelligenceRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/notifications', notificationRoutes);
+app.use('/', extensionRequestRoutes);
 
 app.use(
     '/uploads',

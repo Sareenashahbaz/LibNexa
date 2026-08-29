@@ -18,6 +18,7 @@ const getBorrowedBooksReport = (callback) => {
             ON bt.member_id = m.member_id
         INNER JOIN books b
             ON bt.book_id = b.book_id
+        WHERE bt.status IN ('Issued', 'Returned', 'Overdue')
         ORDER BY bt.issue_date DESC
     `;
 
@@ -40,7 +41,9 @@ const getOverdueBooksReport = (callback) => {
             ON bt.member_id = m.member_id
         INNER JOIN books b
             ON bt.book_id = b.book_id
-        WHERE bt.status = 'Overdue'
+        WHERE bt.status IN ('Issued', 'Overdue')
+          AND bt.return_date IS NULL
+          AND bt.due_date < CURDATE()
         ORDER BY overdue_days DESC
   
         `;
@@ -108,6 +111,7 @@ const getMemberActivityReport = (callback) => {
 
         LEFT JOIN transactions bt
             ON m.member_id = bt.member_id
+            AND bt.status IN ('Issued', 'Returned', 'Overdue')
 
         LEFT JOIN reservations r
             ON m.member_id = r.member_id
