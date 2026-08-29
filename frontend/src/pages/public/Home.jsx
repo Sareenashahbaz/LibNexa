@@ -10,6 +10,7 @@ import {
 
 import PublicNavbar from "../../components/public/PublicNavbar";
 import PublicFooter from "../../components/public/PublicFooter";
+import booksImage from "../../assets/images/books image.jpg";
 
 import "./Home.css";
 
@@ -74,82 +75,6 @@ function Home() {
 
             </div>
 
-            {/* ========================================
-                HERO BOOK DISPLAY
-            ======================================== */}
-
-            <div className="home__hero-visual">
-
-              <div className="home__book-display">
-
-                <div className="home__book-display-top">
-                  <span>LIBNEXA</span>
-
-                  <FaBookOpen aria-hidden="true" />
-                </div>
-
-                <div className="home__book-display-content">
-
-                  <div className="home__book-icon">
-                    <FaBook aria-hidden="true" />
-                  </div>
-
-                  <span className="home__book-label">
-                    KNOWLEDGE
-                  </span>
-
-                  <h2>
-                    Discover.
-                    <br />
-                    Learn.
-                    <br />
-                    Grow.
-                  </h2>
-
-                  <p>
-                    Your library,
-                    <br />
-                    intelligently connected.
-                  </p>
-
-                </div>
-
-                <div className="home__book-display-bottom">
-                  <span>Smart Library Experience</span>
-
-                  <span className="home__book-dot" />
-                </div>
-
-              </div>
-
-              <div className="home__floating-card home__floating-card--top">
-
-                <div className="home__floating-icon">
-                  <FaSearch aria-hidden="true" />
-                </div>
-
-                <div>
-                  <strong>Discover Books</strong>
-                  <span>Find what you need</span>
-                </div>
-
-              </div>
-
-              <div className="home__floating-card home__floating-card--bottom">
-
-                <div className="home__floating-icon">
-                  <FaChartLine aria-hidden="true" />
-                </div>
-
-                <div>
-                  <strong>Smart Insights</strong>
-                  <span>Better library decisions</span>
-                </div>
-
-              </div>
-
-            </div>
-
           </div>
         </section>
         
@@ -189,20 +114,12 @@ function Home() {
 
               </div>
 
-              <div className="home__catalogue-decoration">
-
-                <div className="home__catalogue-book home__catalogue-book--one">
-                  <FaBook aria-hidden="true" />
-                </div>
-
-                <div className="home__catalogue-book home__catalogue-book--two">
-                  <FaBookOpen aria-hidden="true" />
-                </div>
-
-                <div className="home__catalogue-book home__catalogue-book--three">
-                  <FaBook aria-hidden="true" />
-                </div>
-
+              <div className="home__catalogue-image-wrap" aria-hidden="true">
+                <img
+                  src={booksImage}
+                  alt=""
+                  className="home__catalogue-image"
+                />
               </div>
 
             </div>

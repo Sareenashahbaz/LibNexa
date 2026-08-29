@@ -46,11 +46,14 @@ const titles = {
   "/member/fines": "My Fines",
   "/member/payments": "Payment History",
   "/member/profile": "Profile & Settings",
+  "/member/help": "Contact / Need Help",
+  "/member/contact": "Contact / Need Help",
 };
 
 function TopNavbar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+
   const { user } = useAuth();
   const { profile } = useMemberProfile();
 
@@ -286,39 +289,85 @@ function TopNavbar() {
    * Open notification destination.
    */
   function handleNotificationClick(item) {
-  setNotificationsOpen(false);
+    setNotificationsOpen(false);
 
-  if (!item.link) {
-    return;
+    if (!item.link) {
+      return;
+    }
+
+    let targetLink = item.link;
+
+    // =====================================================
+    // LIBRARIAN ROUTE MAPPING
+    // =====================================================
+
+    if (isLibrarian) {
+      const librarianRoutes = {
+        "/dashboard": "/librarian/dashboard",
+        "/books": "/librarian/books",
+        "/members": "/librarian/members",
+        "/transactions": "/librarian/transactions",
+        "/reservations": "/librarian/reservations",
+        "/fines": "/librarian/fines",
+        "/inquiries": "/librarian/inquiries",
+        "/contact-inquiries": "/librarian/inquiries",
+        "/librarian/inquiries": "/librarian/inquiries",
+        "/librarian/contact-inquiries":
+          "/librarian/inquiries",
+        "/settings": "/librarian/settings",
+      };
+
+      targetLink =
+        librarianRoutes[item.link] || item.link;
+    }
+
+    if (isMember) {
+      const memberRoutes = {
+        "/member/dashboard": "/member/dashboard",
+        "/member/books": "/member/books",
+        "/member/borrowed": "/member/borrowed",
+        "/member/reservations": "/member/reservations",
+        "/member/fines": "/member/fines",
+        "/member/payments": "/member/payments",
+        "/member/profile": "/member/profile",
+        "/member/help": "/member/help",
+        "/member/contact": "/member/contact",
+      };
+
+      targetLink =
+        memberRoutes[item.link] || item.link;
+    }
+
+    navigate(targetLink);
   }
 
-  let targetLink = item.link;
+  /*
+   * Open the role-specific profile/settings destination.
+   *
+   * Admin:
+   * Settings page
+   *
+   * Librarian:
+   * Librarian Settings page
+   *
+   * Member:
+   * Member Profile page
+   */
+  function handleProfileClick() {
+    if (isAdmin) {
+      navigate("/settings");
+      return;
+    }
 
-  // =====================================================
-  // LIBRARIAN ROUTE MAPPING
-  // =====================================================
+    if (isLibrarian) {
+      navigate("/librarian/settings");
+      return;
+    }
 
-  if (isLibrarian) {
-    const librarianRoutes = {
-      "/dashboard": "/librarian/dashboard",
-      "/books": "/librarian/books",
-      "/members": "/librarian/members",
-      "/transactions": "/librarian/transactions",
-      "/reservations": "/librarian/reservations",
-      "/fines": "/librarian/fines",
-      "/inquiries": "/librarian/inquiries",
-      "/contact-inquiries": "/librarian/inquiries",
-      "/librarian/inquiries": "/librarian/inquiries",
-      "/librarian/contact-inquiries": "/librarian/inquiries",
-      "/settings": "/librarian/settings",
-    };
-
-    targetLink =
-      librarianRoutes[item.link] || item.link;
+    if (isMember) {
+      navigate("/member/profile");
+    }
   }
-
-  navigate(targetLink);
-}
 
   const profileImageUrl = isMember
     ? getProfileImageUrl(
@@ -408,6 +457,7 @@ function TopNavbar() {
             <div className="notification-panel">
 
               <div className="notification-panel__header">
+
                 <span>
                   Notifications
                 </span>
@@ -417,6 +467,7 @@ function TopNavbar() {
                     {notifications.length}
                   </span>
                 )}
+
               </div>
 
               {notifications.length ? (
@@ -433,6 +484,7 @@ function TopNavbar() {
                     >
 
                       {/* Notification message */}
+
                       <button
                         type="button"
                         className="notification-panel__message"
@@ -446,6 +498,7 @@ function TopNavbar() {
                       </button>
 
                       {/* Close / dismiss button */}
+
                       <button
                         type="button"
                         className="notification-panel__close"
@@ -485,7 +538,26 @@ function TopNavbar() {
             PROFILE
         ================================================== */}
 
-        <div className="profile-box">
+        <div
+          className="profile-box"
+          role="button"
+          tabIndex={0}
+          aria-label={
+            isMember
+              ? "Open profile"
+              : "Open account and profile settings"
+          }
+          onClick={handleProfileClick}
+          onKeyDown={(event) => {
+            if (
+              event.key === "Enter" ||
+              event.key === " "
+            ) {
+              event.preventDefault();
+              handleProfileClick();
+            }
+          }}
+        >
 
           {profileImageUrl &&
           !imageError ? (

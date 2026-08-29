@@ -198,7 +198,7 @@ function MemberContact() {
           <div className="member-contact-title-row">
 
             <div className="member-contact-title-icon">
-              <FaQuestionCircle />
+              <FaEnvelope />
             </div>
 
             <div>
@@ -242,7 +242,7 @@ function MemberContact() {
         <div className="member-contact-title-row">
 
           <div className="member-contact-title-icon">
-            <FaQuestionCircle />
+            <FaEnvelope />
           </div>
 
           <div>

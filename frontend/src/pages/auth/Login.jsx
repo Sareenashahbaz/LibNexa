@@ -107,9 +107,6 @@ function Login() {
             </div>
 
             <div className="login-header">
-              <span className="login-eyebrow">
-                MEMBER ACCESS
-              </span>
 
               <h1 className="login-title">
                 Welcome back.

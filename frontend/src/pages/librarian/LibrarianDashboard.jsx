@@ -281,7 +281,7 @@ function LibrarianDashboard() {
           </div>
 
           <div>
-            <span>Outstanding Fines</span>
+            <span> Fines</span>
             <strong>
               {loading
                 ? "—"

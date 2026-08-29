@@ -1,146 +1,281 @@
+/* ======================================================
+   LIBNEXA — TOP NAVBAR
+   Professional • Balanced • Responsive
+====================================================== */
+
 .top-navbar {
-  min-height: 66px;
+  width: 100%;
+  height: 80px;
+  min-height: 80px;
+  box-sizing: border-box;
+
   background: var(--color-surface);
+
   backdrop-filter: blur(12px);
+
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 10px 28px;
+  justify-content: space-between;
+
+  padding: 0 20px;
+
   border-bottom: 1px solid var(--color-border);
+
   box-shadow: var(--shadow-sm);
+
   position: sticky;
   top: 0;
-  z-index: 100;
-  transition: background 0.25s ease, border-color 0.25s ease;
+
+  z-index: 90;
+
+  overflow: visible;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
 }
 
-.navbar-left h1 {
-  font-size: 19px;
-  letter-spacing: -0.03em;
-  color: var(--color-heading);
-  margin: 0;
+
+/* ======================================================
+   LEFT SECTION
+====================================================== */
+
+.navbar-left {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  overflow: hidden;
 }
+
+
+/* Workspace label */
 
 .navbar-kicker {
-  margin: 0 0 2px;
+  margin: 0 0 3px;
+
   color: var(--color-muted);
-  font-size: 10.5px;
+
+  font-size: 9px;
+  line-height: 1;
+
   font-weight: 700;
-  letter-spacing: 0.09em;
+
+  letter-spacing: 0.08em;
+
   text-transform: uppercase;
+
+  white-space: nowrap;
 }
+
+
+/* Page title */
+
+.navbar-left h1 {
+  margin: 0;
+
+  color: var(--color-heading);
+
+  font-size: 17px;
+  line-height: 1.15;
+
+  font-weight: 700;
+
+  letter-spacing: -0.025em;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* ======================================================
+   RIGHT SECTION
+====================================================== */
 
 .navbar-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+
+  gap: 12px;
+
+  flex-shrink: 0;
+
+  height: 100%;
 }
+
+
+/* ======================================================
+   NOTIFICATION MENU
+====================================================== */
+
+.notification-menu {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+}
+
+
+/* ======================================================
+   NOTIFICATION BUTTON
+====================================================== */
 
 .notification-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
+
+  width: 36px;
+  height: 36px;
+
+  min-width: 36px;
+  min-height: 36px;
+
+  padding: 0;
+
   border: 1px solid var(--color-border);
+
   border-radius: 50%;
+
   background: var(--color-background);
-  cursor: pointer;
-  font-size: 15px;
+
   color: var(--color-muted);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  cursor: pointer;
+
+  font-size: 14px;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
-
-.notification-menu { position: relative; }
-
-.notification-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: min(340px, calc(100vw - 32px));
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-card);
-  box-shadow: var(--shadow-lg);
-  z-index: 110;
-}
-
-.notification-panel__header { padding: 12px 14px; color: var(--color-heading); font-size: .85rem; font-weight: 800; border-bottom: 1px solid var(--color-border); }
-.notification-panel__item { display: block; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--color-border); background: transparent; color: var(--color-text); text-align: left; cursor: pointer; font: inherit; font-size: .8rem; line-height: 1.4; }
-.notification-panel__item:hover { background: var(--color-surface); }
-.notification-panel__empty { margin: 0; padding: 16px 14px; color: var(--color-muted); font-size: .82rem; }
 
 .notification-btn:hover {
   background: var(--color-surface);
+
   color: var(--color-heading);
+
   border-color: var(--color-primary-light);
+
+  transform: translateY(-1px);
 }
+
+
+/* ======================================================
+   NOTIFICATION BADGE
+====================================================== */
 
 .notification-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 16px;
-  height: 16px;
+
+  top: -3px;
+  right: -3px;
+
+  width: 14px;
+  height: 14px;
+
+  min-width: 14px;
+
   border-radius: 50%;
+
   background: #ef4444;
-  color: white;
-  font-size: 10px;
+
+  color: #ffffff;
+
+  font-size: 8px;
+
   font-weight: 700;
+
+  line-height: 1;
+
   display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-  border: 2px solid var(--color-surface);
+
+  border: 1.5px solid var(--color-surface);
+
+  box-sizing: border-box;
 }
 
-.profile-box {
+
+/* ======================================================
+   NOTIFICATION PANEL
+====================================================== */
+
+.notification-panel {
+  position: absolute;
+
+  top: calc(100% + 8px);
+  right: 0;
+
+  width: min(340px, calc(100vw - 32px));
+
+  overflow: hidden;
+
+  border: 1px solid var(--color-border);
+
+  border-radius: 12px;
+
+  background: var(--color-card);
+
+  box-shadow: var(--shadow-lg);
+
+  z-index: 110;
+}
+
+
+/* ======================================================
+   NOTIFICATION PANEL HEADER
+====================================================== */
+
+.notification-panel__header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  padding: 4px 10px 4px 4px;
-  border-radius: 999px;
-  transition: background 0.2s ease;
-}
+  justify-content: space-between;
 
-.profile-box:hover {
-  background: var(--color-border);
-}
+  padding: 10px 12px;
 
-.profile-icon {
-  font-size: 34px;
-  color: #2563eb;
-}
-
-.profile-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-  border: 1px solid var(--color-border);
-}
-
-.profile-box h4 {
-  margin: 0;
   color: var(--color-heading);
-  font-size: 13.5px;
-  line-height: 1.2;
+
+  font-size: 0.8rem;
+
+  font-weight: 800;
+
+  border-bottom: 1px solid var(--color-border);
 }
 
-.profile-box p {
-  margin: 1px 0 0;
-  color: var(--color-muted);
-  font-size: 11.5px;
-  line-height: 1.2;
+
+/* ======================================================
+   NOTIFICATION COUNT
+====================================================== */
+
+.notification-panel__count {
+  min-width: 22px;
+
+  height: 22px;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 6px;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+
+  font-weight: 700;
 }
 
-@media (max-width: 760px) {
-  .top-navbar { padding: 10px 18px; }
-  .profile-box div { display: none; }
-}
 
 /* ======================================================
    NOTIFICATION ITEM
@@ -148,7 +283,9 @@
 
 .notification-panel__item {
   display: flex;
+
   align-items: center;
+
   gap: 8px;
 
   width: 100%;
@@ -156,9 +293,16 @@
   padding: 0;
 
   border: none;
+
   background: transparent;
 
+  color: var(--color-text);
+
   text-align: left;
+}
+
+.notification-panel__item:hover {
+  background: var(--color-surface);
 }
 
 
@@ -170,6 +314,7 @@
   flex: 1;
 
   border: none;
+
   background: transparent;
 
   padding: 12px 10px 12px 14px;
@@ -177,6 +322,7 @@
   color: inherit;
 
   font: inherit;
+
   text-align: left;
 
   cursor: pointer;
@@ -204,10 +350,12 @@
   margin-right: 8px;
 
   display: flex;
+
   align-items: center;
   justify-content: center;
 
   border: none;
+
   border-radius: 7px;
 
   background: transparent;
@@ -226,6 +374,7 @@
 
 .notification-panel__close:hover {
   background: rgba(239, 68, 68, 0.1);
+
   color: #dc2626;
 
   transform: scale(1.05);
@@ -237,27 +386,213 @@
 
 
 /* ======================================================
-   HEADER
+   NOTIFICATION EMPTY STATE
 ====================================================== */
 
-.notification-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.notification-panel__empty {
+  margin: 0;
+
+  padding: 14px 12px;
+
+  color: var(--color-muted);
+
+  font-size: 0.8rem;
 }
 
-.notification-panel__count {
-  min-width: 22px;
-  height: 22px;
 
-  display: inline-flex;
+/* ======================================================
+   PROFILE AREA
+====================================================== */
+
+.profile-box {
+  height: 54px;
+
+  display: flex;
   align-items: center;
-  justify-content: center;
 
-  padding: 0 6px;
+  gap: 10px;
+
+  cursor: pointer;
+
+  padding: 3px 10px 3px 4px;
 
   border-radius: 999px;
 
-  font-size: 11px;
+  box-sizing: border-box;
+
+  transition:
+    background 0.2s ease;
+}
+
+.profile-box:hover {
+  background: var(--color-border);
+}
+
+
+/* ======================================================
+   PROFILE ICON
+====================================================== */
+
+/*
+   Scoped specifically to the top navbar so another
+   global .profile-icon rule cannot accidentally
+   make the icon oversized.
+*/
+
+.top-navbar .profile-icon {
+  width: 48px;
+  height: 48px;
+
+  min-width: 48px;
+  min-height: 48px;
+
+  max-width: 48px;
+  max-height: 48px;
+
+  font-size: 48px;
+
+  color: #2563eb;
+
+  flex-shrink: 0;
+
+  display: block;
+}
+
+
+/* ======================================================
+   PROFILE AVATAR
+====================================================== */
+
+/*
+   Standard professional dashboard avatar:
+   48 × 48 px desktop.
+
+   The selector is intentionally scoped to the navbar
+   and explicitly capped to prevent global image rules
+   from making the avatar oversized.
+*/
+
+.top-navbar .profile-avatar {
+  width: 48px;
+  height: 48px;
+
+  min-width: 48px;
+  min-height: 48px;
+
+  max-width: 48px;
+  max-height: 48px;
+
+  border-radius: 50%;
+
+  object-fit: cover;
+
+  display: block;
+
+  flex-shrink: 0;
+
+  border: 1px solid var(--color-border);
+
+  box-sizing: border-box;
+}
+
+
+/* ======================================================
+   PROFILE NAME
+====================================================== */
+
+.profile-box h4 {
+  margin: 0;
+
+  color: var(--color-heading);
+
+  font-size: 12px;
+
   font-weight: 700;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+/* ======================================================
+   PROFILE SUBTITLE
+====================================================== */
+
+.profile-box p {
+  margin: 3px 0 0;
+
+  color: var(--color-muted);
+
+  font-size: 10px;
+
+  line-height: 1.1;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+/* ======================================================
+   MOBILE
+====================================================== */
+
+@media (max-width: 760px) {
+  .top-navbar {
+    height: 60px;
+    min-height: 60px;
+
+    padding: 0 12px;
+  }
+
+  .navbar-left h1 {
+    font-size: 14px;
+  }
+
+  .navbar-kicker {
+    font-size: 8px;
+  }
+
+  .navbar-right {
+    gap: 8px;
+  }
+
+  .profile-box div {
+    display: none;
+  }
+
+  .profile-box {
+    height: 42px;
+
+    padding: 3px;
+  }
+
+  .top-navbar .profile-icon,
+  .top-navbar .profile-avatar {
+    width: 36px;
+    height: 36px;
+
+    min-width: 36px;
+    min-height: 36px;
+
+    max-width: 36px;
+    max-height: 36px;
+
+    font-size: 36px;
+  }
+
+  .notification-btn {
+    width: 36px;
+    height: 36px;
+
+    min-width: 36px;
+    min-height: 36px;
+  }
 }

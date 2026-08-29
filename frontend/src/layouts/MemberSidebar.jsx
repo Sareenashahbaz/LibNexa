@@ -11,7 +11,7 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaCreditCard,
-  FaQuestionCircle,
+  FaEnvelope,
 } from "react-icons/fa";
 
 import "./Sidebar.css";
@@ -67,7 +67,7 @@ const menuItems = [
   {
     name: "Contact / Need Help",
     path: "/member/contact",
-    icon: <FaQuestionCircle />,
+    icon: <FaEnvelope />,
   },
 ];
 

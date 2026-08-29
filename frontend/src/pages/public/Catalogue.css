@@ -965,3 +965,105 @@
     height: 285px;
   }
 }
+
+/* Catalogue cinematic hero */
+.public-catalogue-hero {
+  position: relative;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(5, 12, 28, 0.78), rgba(5, 12, 28, 0.48), rgba(5, 12, 28, 0.72)),
+    url("../../assets/images/Catelogue image.jpg") center / cover no-repeat;
+  border-bottom-color: rgba(242, 235, 221, 0.16);
+}
+
+.public-catalogue-hero::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 12, 28, 0.18), rgba(5, 12, 28, 0.58));
+}
+
+.public-catalogue-hero .public-catalogue-container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.public-catalogue-back-link {
+  align-self: flex-start;
+  margin-bottom: 34px;
+}
+
+.public-catalogue-hero__content {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.public-catalogue-hero__content .public-section-label {
+  color: #1884f7;
+}
+
+.public-catalogue-hero__content h1 {
+  color: #f7f2e8;
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6vw, 76px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 0.98;
+}
+
+.public-catalogue-hero__content p {
+  max-width: 620px;
+  margin-right: auto;
+  margin-left: auto;
+  color: rgba(247, 242, 232, 0.82);
+}
+
+.public-catalogue-search {
+  position: relative;
+  z-index: 1;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.public-catalogue-search__field {
+  background: rgba(12, 8, 6, 0.74);
+  border-color: rgba(242, 235, 221, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.public-catalogue-search__field input {
+  color: #f2ebdd;
+}
+
+.public-catalogue-search__button {
+  color: #0c0806;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.public-catalogue-search__button:hover {
+  background: var(--color-primary-light);
+}
+
+@media (max-width: 600px) {
+  .public-catalogue-hero {
+    min-height: 540px;
+    background-position: 54% center;
+  }
+
+  .public-catalogue-back-link {
+    align-self: center;
+  }
+
+  .public-catalogue-hero__content h1 {
+    font-size: 46px;
+  }
+}

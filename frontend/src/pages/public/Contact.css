@@ -28,6 +28,9 @@
 .public-contact-hero {
   padding: 72px 0 115px;
 
+  /* ========================================
+     PAGE
+  ======================================== */
   background:
     radial-gradient(
       circle at 80% 20%,
@@ -737,4 +740,141 @@
     padding: 24px 16px;
   }
 
+}
+
+.public-contact-hero .public-section-label,
+.public-contact-hero h1,
+.public-contact-hero p {
+  position: relative;
+  z-index: 2;
+}
+
+.public-contact-hero .public-section-label {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 4px;
+  color: #123c69;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.public-contact-hero h1 {
+  color: #102a43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.public-contact-hero h1 span {
+  color: #123c69;
+}
+
+.public-contact-hero p {
+  color: #334e68;
+  font-weight: 500;
+}
+
+/* Image-led contact hero */
+.public-contact-hero {
+  position: relative;
+  overflow: hidden;
+  background: #0c0806;
+  border-bottom-color: var(--color-border);
+}
+
+.public-contact-hero__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.7;
+}
+
+.public-contact-hero__background::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg, rgba(12, 8, 6, 0.94), rgba(12, 8, 6, 0.58) 55%, rgba(12, 8, 6, 0.76));
+}
+
+.public-contact-hero__container {
+  position: relative;
+  z-index: 1;
+}
+
+.public-contact-hero h1 {
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.public-contact-hero h1 span {
+  color: var(--color-primary-light);
+}
+
+/* Keep the Contact hero visually consistent with Catalogue. */
+.public-contact-hero {
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  background: #0c0806;
+  border-bottom-color: rgba(242, 235, 221, 0.16);
+}
+
+.public-contact-hero__background {
+  opacity: 1;
+}
+
+.public-contact-hero__background::after {
+  background: linear-gradient(90deg, rgba(5, 12, 28, 0.78), rgba(5, 12, 28, 0.48), rgba(5, 12, 28, 0.72));
+}
+
+.public-contact-hero__container {
+  width: min(1200px, calc(100% - 48px));
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 54px 0 68px;
+  text-align: center;
+}
+
+.public-contact-hero .public-section-label {
+  color: #1884f7;
+  background: transparent;
+  padding: 0;
+}
+
+.public-contact-hero h1 {
+  color: #f7f2e8;
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6vw, 76px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 0.98;
+}
+
+.public-contact-hero h1 span {
+  color: #1884f7;
+}
+
+.public-contact-hero p {
+  color: rgba(247, 242, 232, 0.82);
+}
+
+@media (max-width: 600px) {
+  .public-contact-hero {
+    min-height: 540px;
+  }
+
+  .public-contact-hero__background {
+    background-position: 54% center;
+  }
+
+  .public-contact-hero__container {
+    width: calc(100% - 32px);
+    min-height: 540px;
+  }
 }

@@ -1,96 +1,355 @@
 .modal-overlay {
   position: fixed;
+
   top: 0;
   left: 0;
+
   width: 100%;
   height: 100%;
+
   background: rgba(15, 23, 42, 0.55);
+
   backdrop-filter: blur(3px);
+
   display: flex;
+
   justify-content: center;
   align-items: center;
+
   z-index: 999;
+
   padding: 20px;
+
+  box-sizing: border-box;
 }
 
+
+/* ======================================================
+   BASE MODAL
+====================================================== */
+
 .modal {
-  width: 500px;
+  width: var(--modal-width, 500px);
+
   max-width: 100%;
-  max-height: 88vh;
+
+  max-height: var(--modal-max-height, 88vh);
+
   display: flex;
+
   flex-direction: column;
+
   background: var(--color-card);
+
   border-radius: var(--radius-lg);
+
   box-shadow: var(--shadow-lg);
+
   overflow: hidden;
+
   animation: modalFade 0.25s ease;
+
+  box-sizing: border-box;
 }
+
+
+/* ======================================================
+   MODAL SIZES
+====================================================== */
+
+/*
+   Existing/default modal size.
+*/
+
+.modal--default {
+  width: var(--modal-width, 500px);
+}
+
+
+/*
+   Large modal.
+
+   Used by report previews and can safely be reused
+   elsewhere later if required.
+*/
+
+.modal--large {
+  width: var(--modal-width, 92vw);
+
+  max-width: 1600px;
+
+  max-height: var(--modal-max-height, 90vh);
+}
+
+
+/*
+   Extra-wide modal.
+
+   Useful for reports with many columns.
+*/
+
+.modal--wide {
+  width: var(--modal-width, 95vw);
+
+  max-width: 1800px;
+
+  max-height: var(--modal-max-height, 90vh);
+}
+
+
+/* ======================================================
+   MODAL HEADER
+====================================================== */
 
 .modal-header {
   display: flex;
+
   justify-content: space-between;
+
   align-items: center;
+
   padding: 18px 22px;
+
   border-bottom: 1px solid var(--color-border);
+
   flex-shrink: 0;
 }
 
+
 .modal-header h2 {
   font-size: var(--fs-lg);
+
   font-weight: var(--fw-bold);
+
   color: var(--color-heading);
+
   margin: 0;
 }
 
-.modal-body {
-  padding: 22px;
-  overflow-y: auto;
-}
 
-.modal-close {
-  border: none;
-  background: var(--color-background);
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-round);
-  cursor: pointer;
-  font-size: 15px;
-  color: var(--color-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition-fast);
-}
-
-.modal-close:hover {
-  color: #ffffff;
-  background: var(--color-danger);
-}
+/* ======================================================
+   MODAL HEADER LEFT
+====================================================== */
 
 .modal-header__left {
   display: flex;
+
   align-items: center;
+
   gap: 10px;
+
+  min-width: 0;
 }
+
+
+.modal-header__left h2 {
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+/* ======================================================
+   MODAL BODY
+====================================================== */
+
+.modal-body {
+  padding: 22px;
+
+  overflow-y: auto;
+
+  min-height: 0;
+
+  box-sizing: border-box;
+}
+
+
+/* ======================================================
+   MODAL CLOSE
+====================================================== */
+
+.modal-close {
+  border: none;
+
+  background: var(--color-background);
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: var(--radius-round);
+
+  cursor: pointer;
+
+  font-size: 15px;
+
+  color: var(--color-muted);
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  transition: all var(--transition-fast);
+}
+
+
+.modal-close:hover {
+  color: #ffffff;
+
+  background: var(--color-danger);
+}
+
+
+/* ======================================================
+   MODAL BACK
+====================================================== */
 
 .modal-back {
   border: none;
+
   background: var(--color-background);
+
   width: 32px;
   height: 32px;
+
   border-radius: var(--radius-round);
+
   cursor: pointer;
+
   color: var(--color-text);
+
   display: flex;
+
   align-items: center;
   justify-content: center;
+
+  flex-shrink: 0;
+
   transition: all var(--transition-fast);
 }
+
 
 .modal-back:hover {
   background: var(--color-border);
 }
+
+
+/* ======================================================
+   REPORT PREVIEW MODAL
+====================================================== */
+
+/*
+   The report preview gets slightly tighter body
+   spacing so the table can use the available area.
+*/
+
+.report-preview-modal .modal-body {
+  padding: 16px;
+}
+
+
+/*
+   Keep the report preview table inside the modal.
+*/
+
+.report-preview-modal .report-preview-table {
+  width: 100%;
+
+  min-width: 0;
+
+  overflow-x: auto;
+
+  overflow-y: visible;
+}
+
+
+/* ======================================================
+   RESPONSIVE
+====================================================== */
+
+@media (max-width: 900px) {
+  .modal-overlay {
+    padding: 14px;
+  }
+
+  .modal--large,
+  .modal--wide {
+    width: 100%;
+
+    max-width: 100%;
+
+    max-height: var(--modal-max-height, 90vh);
+  }
+
+  .modal-header {
+    padding: 16px 18px;
+  }
+
+  .modal-body {
+    padding: 18px;
+  }
+
+  .report-preview-modal .modal-body {
+    padding: 12px;
+  }
+}
+
+
+@media (max-width: 600px) {
+  .modal-overlay {
+    padding: 8px;
+  }
+
+  .modal {
+    width: 100%;
+
+    max-width: 100%;
+
+    max-height: var(--modal-max-height, 92vh);
+
+    border-radius: var(--radius-lg);
+  }
+
+  .modal-header {
+    padding: 14px 15px;
+  }
+
+  .modal-header h2 {
+    font-size: 1rem;
+  }
+
+  .modal-body {
+    padding: 14px;
+  }
+
+  .report-preview-modal .modal-body {
+    padding: 8px;
+  }
+}
+
+
+/* ======================================================
+   ANIMATION
+====================================================== */
+
 @keyframes modalFade {
-  from { opacity: 0; transform: translateY(-16px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(-16px)
+      scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
 }

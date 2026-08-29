@@ -11,6 +11,7 @@ import {
 
 import PublicNavbar from "../../components/public/PublicNavbar";
 import PublicFooter from "../../components/public/PublicFooter";
+import catalogueImage from "../../assets/images/Catelogue image.jpg";
 
 import contactInquiryService from "../../services/contactInquiryService";
 
@@ -88,6 +89,12 @@ function Contact() {
         ======================================== */}
 
         <section className="public-contact-hero">
+          <div
+            className="public-contact-hero__background"
+            style={{ backgroundImage: `url("${catalogueImage}")` }}
+            aria-hidden="true"
+          />
+
           <div className="public-contact-container public-contact-hero__container">
 
             <Link

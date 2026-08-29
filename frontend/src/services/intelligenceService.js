@@ -1,13 +1,22 @@
 import api from "./api";
 
 const downloadIntelligenceReport = async () => {
-    const response = await api.get("/reports/intelligence/pdf", {
+  try {
+    const response = await api.get(
+      "/reports/intelligence/pdf",
+      {
         responseType: "blob",
-    });
-
-    const url = window.URL.createObjectURL(
-        new Blob([response.data])
+      }
     );
+
+    const blob = new Blob(
+      [response.data],
+      {
+        type: "application/pdf",
+      }
+    );
+
+    const url = window.URL.createObjectURL(blob);
 
     const link = document.createElement("a");
 
@@ -15,28 +24,75 @@ const downloadIntelligenceReport = async () => {
     link.download = "Library-Intelligence-Report.pdf";
 
     document.body.appendChild(link);
+
     link.click();
 
     link.remove();
 
     window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+
+    console.error(
+      "Intelligence report download error:",
+      error
+    );
+
+    throw error;
+  }
 };
 
+
+const health = async () => {
+  const response = await api.get(
+    "/intelligence/health-score"
+  );
+
+  return response.data;
+};
+
+
+const demand = async () => {
+  const response = await api.get(
+    "/intelligence/demand-prediction"
+  );
+
+  return response.data.categories || [];
+};
+
+
+const acquisition = async () => {
+  const response = await api.get(
+    "/intelligence/acquisition-intelligence"
+  );
+
+  return response.data.books || [];
+};
+
+
+const risks = async () => {
+  const response = await api.get(
+    "/intelligence/risk-members"
+  );
+
+  return response.data.members || [];
+};
+
+
+const insights = async () => {
+  const response = await api.get(
+    "/intelligence/insights"
+  );
+
+  return response.data.insights || [];
+};
+
+
 export default {
-    health: async () =>
-        (await api.get("/intelligence/health-score")).data,
-
-    demand: async () =>
-        (await api.get("/intelligence/demand-prediction")).data.categories,
-
-    acquisition: async () =>
-        (await api.get("/intelligence/acquisition-intelligence")).data.books,
-
-    risks: async () =>
-        (await api.get("/intelligence/risk-members")).data.members,
-
-    insights: async () =>
-        (await api.get("/intelligence/insights")).data.insights,
-
-    downloadIntelligenceReport,
+  health,
+  demand,
+  acquisition,
+  risks,
+  insights,
+  downloadIntelligenceReport,
 };

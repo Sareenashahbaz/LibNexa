@@ -10,6 +10,9 @@ import {
 
 import PublicNavbar from "../../components/public/PublicNavbar";
 import PublicFooter from "../../components/public/PublicFooter";
+import catalogueImage from "../../assets/images/Catelogue image.jpg";
+import aboutImage from "../../assets/images/about.jpg";
+import aboutTwoImage from "../../assets/images/About2.jpg";
 
 import "./About.css";
 
@@ -24,7 +27,11 @@ function About() {
         ======================================== */}
 
         <section className="public-about-hero">
-          <div className="public-about-hero-background" />
+          <div
+            className="public-about-hero-background"
+            style={{ backgroundImage: `url("${catalogueImage}")` }}
+            aria-hidden="true"
+          />
 
           <div className="public-about-container public-about-hero__container">
             <Link
@@ -59,6 +66,11 @@ function About() {
         <section className="public-about-introduction">
           <div className="public-about-container public-about-introduction__grid">
             <div className="public-about-section-label">
+              <img
+                src={aboutImage}
+                alt="A library interior"
+                className="public-about-approach-image"
+              />
               <span className="public-section-label">
                 OUR APPROACH
               </span>
@@ -210,60 +222,14 @@ function About() {
                 management environments so that each role can focus
                 on the tasks relevant to them.
               </p>
-
-              <Link
-                to="/catalogue"
-                className="public-about-link"
-              >
-                Explore the Catalogue
-                <FaArrowRight aria-hidden="true" />
-              </Link>
             </div>
 
-            <div className="public-about-experience__panel">
-              <div className="public-about-experience__panel-item">
-                <strong>01</strong>
-
-                <div>
-                  <h3>
-                    Explore
-                  </h3>
-
-                  <p>
-                    Discover books through the public catalogue.
-                  </p>
-                </div>
-              </div>
-
-              <div className="public-about-experience__panel-item">
-                <strong>02</strong>
-
-                <div>
-                  <h3>
-                    Connect
-                  </h3>
-
-                  <p>
-                    Sign in to access your personalized library
-                    services.
-                  </p>
-                </div>
-              </div>
-
-              <div className="public-about-experience__panel-item">
-                <strong>03</strong>
-
-                <div>
-                  <h3>
-                    Manage
-                  </h3>
-
-                  <p>
-                    Library teams manage resources and operations
-                    through dedicated portals.
-                  </p>
-                </div>
-              </div>
+            <div className="public-about-experience__panel public-about-experience__image-panel">
+              <img
+                src={aboutTwoImage}
+                alt="Books arranged in a library"
+                className="public-about-experience__image"
+              />
             </div>
           </div>
         </section>

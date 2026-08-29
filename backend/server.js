@@ -1,11 +1,13 @@
 require('dotenv').config();
 
 const express = require('express');
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./config/swagger");
 const cors = require('cors');
 const path = require('path');
 
 const app = express();
-
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Database Connection
 const db = require('./config/db');
 

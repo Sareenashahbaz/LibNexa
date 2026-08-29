@@ -1,30 +1,102 @@
+/* ======================================================
+   LIBNEXA — REUSABLE TABLE
+   Clean • Professional • Responsive
+====================================================== */
+
 .table-container {
   overflow-x: auto;
+
   border-radius: var(--radius-lg);
+
   background: var(--color-card);
+
   border: 1px solid var(--color-border);
+
   box-shadow: var(--shadow-sm);
+
+  width: 100%;
+
+  box-sizing: border-box;
 }
+
+
+/* ======================================================
+   TABLE
+====================================================== */
 
 .custom-table {
   width: 100%;
+
   border-collapse: collapse;
+
+  border-spacing: 0;
+
   font-size: var(--fs-md);
+
+  background: var(--color-card);
 }
+
+
+/* ======================================================
+   TABLE HEADER
+====================================================== */
+
+.custom-table thead {
+  background: var(--color-primary);
+}
+
+
+/*
+   Important:
+   Explicitly remove every possible header-cell border.
+   This prevents inconsistent vertical white lines
+   between header columns.
+*/
 
 .custom-table thead th {
   position: sticky;
+
   top: 0;
+
   background: var(--color-primary);
+
   color: #ffffff;
+
   padding: 16px;
+
   text-align: left;
+
   font-weight: var(--fw-semibold);
+
   font-size: var(--fs-sm);
+
   letter-spacing: 0.02em;
+
   text-transform: uppercase;
+
   white-space: nowrap;
+
+  border: none;
+
+  border-top: none;
+
+  border-right: none;
+
+  border-bottom: none;
+
+  border-left: none;
+
+  box-shadow: none;
+
+  outline: none;
+
+  background-clip: padding-box;
 }
+
+
+/* ======================================================
+   HEADER CORNERS
+====================================================== */
 
 .custom-table thead th:first-child {
   border-top-left-radius: var(--radius-lg);
@@ -34,21 +106,78 @@
   border-top-right-radius: var(--radius-lg);
 }
 
+
+/* ======================================================
+   TABLE BODY
+====================================================== */
+
 .custom-table td {
   padding: 14px 16px;
+
   border-bottom: 1px solid var(--color-border);
+
   color: var(--color-text);
+
   vertical-align: middle;
+
+  background: var(--color-card);
 }
 
+
+/* ======================================================
+   BODY ROWS
+====================================================== */
+
 .custom-table tbody tr {
-  transition: background var(--transition-fast);
+  transition:
+    background var(--transition-fast);
 }
+
+
+/* ======================================================
+   BODY ROW HOVER
+====================================================== */
 
 .custom-table tbody tr:hover {
   background: var(--color-background);
 }
 
+
+/*
+   Make sure the body cells follow the row hover
+   instead of retaining a different background.
+*/
+
+.custom-table tbody tr:hover td {
+  background: var(--color-background);
+}
+
+
+/* ======================================================
+   LAST ROW
+====================================================== */
+
 .custom-table tbody tr:last-child td {
   border-bottom: none;
+}
+
+
+/* ======================================================
+   RESPONSIVE
+====================================================== */
+
+@media (max-width: 760px) {
+  .custom-table {
+    min-width: max-content;
+  }
+
+  .custom-table thead th {
+    padding: 13px 14px;
+
+    font-size: 0.72rem;
+  }
+
+  .custom-table td {
+    padding: 12px 14px;
+  }
 }

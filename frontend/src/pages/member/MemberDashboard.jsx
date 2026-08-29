@@ -197,7 +197,7 @@ function MemberDashboard() {
 
 
     {
-      label: "Outstanding Fine",
+      label: "Fine",
 
       value:
         `Rs. ${unpaidAmount.toLocaleString()}`,

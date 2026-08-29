@@ -39,7 +39,7 @@
   transition:
     width 0.3s ease;
 
-  z-index: 100;
+  z-index: 110;
 }
 
 
@@ -59,7 +59,7 @@
 .sidebar-toggle {
   position: absolute;
 
-  top: 28px;
+  top: 14px;
   right: -14px;
 
   width: 32px;
@@ -88,7 +88,7 @@
     0 8px 18px
     rgba(37, 99, 235, 0.35);
 
-  z-index: 200;
+  z-index: 300;
 
   font-size: 13px;
 
