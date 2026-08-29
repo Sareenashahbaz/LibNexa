@@ -353,3 +353,4 @@
       scale(1);
   }
 }
+.confirm-dialog { display: grid; gap: var(--space-4); }.confirm-dialog__details { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-background); color: var(--color-text); font-size: var(--fs-sm); }.confirm-dialog__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-3); }

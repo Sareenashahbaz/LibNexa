@@ -1,6 +1,7 @@
 // Reusable application modal component.
 import "./Modal.css";
 import { FaTimes, FaArrowLeft } from "react-icons/fa";
+import { useEffect, useRef } from "react";
 
 function Modal({
   isOpen,
@@ -13,6 +14,15 @@ function Modal({
   width,
   maxHeight,
 }) {
+  const closeButton = useRef(null);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    const onKeyDown = (event) => { if (event.key === "Escape" && onClose) onClose(); };
+    window.addEventListener("keydown", onKeyDown);
+    closeButton.current?.focus();
+    return () => { window.removeEventListener("keydown", onKeyDown); previouslyFocused?.focus?.(); };
+  }, [isOpen, onClose]);
   if (!isOpen) return null;
 
   const modalStyle = {
@@ -29,10 +39,11 @@ function Modal({
   };
 
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && onClose) onClose(); }}>
       <div
         className={`modal modal--${size} ${className}`.trim()}
         style={modalStyle}
+        role="dialog" aria-modal="true" aria-label={title}
       >
         <div className="modal-header">
 
@@ -55,6 +66,7 @@ function Modal({
 
           <button
             className="modal-close"
+            ref={closeButton}
             onClick={onClose}
             type="button"
             aria-label="Close modal"
