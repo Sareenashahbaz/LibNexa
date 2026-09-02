@@ -227,7 +227,8 @@ const deactivateMember = (req, res) => {
 
 const searchMembers = (req, res) => {
 
-    const keyword = req.query.keyword || '';
+    const keyword = String(req.query.keyword || '').trim();
+    if (keyword.length < 2) return res.status(400).json({ message: 'Enter at least 2 characters to search members.' });
 
     Member.searchMembers(
         keyword,

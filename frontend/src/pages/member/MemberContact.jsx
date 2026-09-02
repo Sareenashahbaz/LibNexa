@@ -50,11 +50,12 @@ function MemberContact() {
       return;
     }
 
-    setFormData((previous) => ({
+    const timer = window.setTimeout(() => setFormData((previous) => ({
       ...previous,
       name: profile.full_name || "",
       email: profile.email || "",
-    }));
+    })), 0);
+    return () => window.clearTimeout(timer);
 
   }, [profile]);
 
@@ -191,33 +192,7 @@ function MemberContact() {
 
     return (
 
-      <div className="member-contact-page">
-
-        <div className="member-contact-header">
-
-          <div className="member-contact-title-row">
-
-            <div className="member-contact-title-icon">
-              <FaEnvelope />
-            </div>
-
-            <div>
-
-              <h1>
-                Contact Library
-              </h1>
-
-              <p>
-                Loading your member information...
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
+      <div className="member-contact-page"><div className="member-contact-form-card"><p>Loading your member information...</p></div></div>
 
     );
 
@@ -236,32 +211,6 @@ function MemberContact() {
       {/* ======================================
           PAGE HEADER
       ====================================== */}
-
-      <div className="member-contact-header">
-
-        <div className="member-contact-title-row">
-
-          <div className="member-contact-title-icon">
-            <FaEnvelope />
-          </div>
-
-          <div>
-
-            <h1>
-              Contact Library
-            </h1>
-
-            <p>
-              Need help? Send a message to the
-              LibNexa library team.
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
 
       {/* ======================================
           CONTENT

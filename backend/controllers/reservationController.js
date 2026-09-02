@@ -304,6 +304,19 @@ const cancelReservation = (req, res) => {
                 });
             }
 
+            if (String(req.user.role).toLowerCase() === 'member' && reservation[0].member_id !== undefined) {
+                reservationModel.getMemberByUserId(req.user.user_id, (memberError, member) => {
+                    if (memberError) return res.status(500).json({ message: 'Database error' });
+                    if (!member.length || member[0].member_id !== reservation[0].member_id) return res.status(403).json({ message: 'You can only cancel your own reservations.' });
+                    if (reservation[0].status !== 'Pending') return res.status(400).json({ message: 'Only pending reservations can be cancelled.' });
+                    return reservationModel.cancelReservation(id, (cancelError) => {
+                        if (cancelError) return res.status(500).json({ message: 'Error cancelling reservation' });
+                        return res.status(200).json({ message: 'Reservation cancelled successfully' });
+                    });
+                });
+                return;
+            }
+
             if (reservation[0].status === 'Cancelled') {
                 return res.status(400).json({
                     message: 'Reservation already cancelled'

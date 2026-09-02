@@ -9,7 +9,6 @@ import {
 } from "react-icons/fa";
 
 import Card from "../../components/ui/Card";
-import PageHeader from "../../layouts/PageHeader";
 import useAuth from "../../hooks/useAuth";
 
 import librarianDashboardService from "../../services/librarianDashboardService";
@@ -166,12 +165,6 @@ function LibrarianDashboard() {
 
   return (
     <section className="librarian-dashboard">
-
-      <PageHeader
-        eyebrow="Library Operations"
-        title="Librarian Dashboard"
-        description="A focused overview of today's library operations and activities."
-      />
 
       <section className="librarian-dashboard__welcome">
         <div>

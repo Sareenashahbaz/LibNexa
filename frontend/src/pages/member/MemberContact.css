@@ -677,3 +677,11 @@
     gap: 15px;
   }
 }
+
+.member-contact-content { gap: var(--space-4); }
+.member-contact-info-card, .member-contact-form-card { padding: var(--space-4); }
+.member-contact-info-icon { margin-bottom: var(--space-3); }
+.member-contact-form-header { margin-bottom: var(--space-3); }
+.member-contact-field { margin-bottom: var(--space-3); }
+
+@media (min-width: 768px) { .member-contact-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); } .member-contact-field:nth-last-child(2), .member-contact-submit-btn { grid-column: 1 / -1; } }

@@ -11,16 +11,13 @@ import { useNavigate } from "react-router-dom";
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 import StatCard from "../../components/ui/StatCard";
-import PageHeader from "../../layouts/PageHeader";
 import memberPortalService from "../../services/memberPortalService";
-import useAuth from "../../hooks/useAuth";
+import EmptyState from "../../components/ui/EmptyState";
 
 import "./MemberDashboard.css";
 
 
 function MemberDashboard() {
-
-  const { user } = useAuth();
 
   const navigate = useNavigate();
 
@@ -264,7 +261,15 @@ function MemberDashboard() {
 
       return days <= 3;
 
-    });
+    }).sort((first, second) => new Date(first.due_date) - new Date(second.due_date)).slice(0, 3);
+
+  const formatDueStatus = (book) => {
+    const days = Math.ceil((new Date(book.due_date) - new Date()) / (1000 * 60 * 60 * 24));
+    if (days < 0) return `Overdue by ${Math.abs(days)} day(s)`;
+    if (days === 0) return "Due today";
+    if (days === 1) return "Due tomorrow";
+    return `${days} days remaining`;
+  };
 
 
   /* =========================================
@@ -358,17 +363,6 @@ function MemberDashboard() {
     <section className="member-dashboard">
 
 
-      <PageHeader
-
-        eyebrow="Member Portal"
-
-        title="Your Library Dashboard"
-
-        description="Track your books, reservations, fines, payments, and membership activity."
-
-      />
-
-
       {/* =====================================
           ERROR
       ===================================== */}
@@ -389,289 +383,73 @@ function MemberDashboard() {
       ===================================== */}
 
       <section className="member-dashboard__welcome">
-
-        <p>
-          Welcome back,
-        </p>
-
-        <strong>
-          Manage your library activity from one place.
-        </strong>
-
+        <p>Welcome back,</p>
+        <strong>Manage your library activity from one place.</strong>
       </section>
-
-
-      {/* =====================================
-          STATS
-      ===================================== */}
 
       <section className="member-dashboard__stats">
-
-        {stats.map(item => (
-
-          <StatCard
-
-            key={item.label}
-
-            label={item.label}
-
-            value={item.value}
-
-            icon={item.icon}
-
-            tone={item.tone}
-
-            detail={item.detail}
-
-          />
-
+        {stats.map((item) => (
+          <StatCard key={item.label} label={item.label} value={item.value} icon={item.icon} tone={item.tone} detail={item.detail} />
         ))}
-
       </section>
 
-
-      {/* =====================================
-          UPCOMING RETURNS
-      ===================================== */}
-
-      {upcomingReturns.length > 0 && (
+      <section className="member-dashboard__grid member-dashboard__activity-grid">
 
         <Card>
-
-          <h2>
-            Upcoming Returns
-          </h2>
-
-
-          <div className="dashboard-book-list">
-
-            {upcomingReturns.map(book => (
-
-              <div
-
-                className="dashboard-list-item dashboard-book-item"
-
-                key={book.transaction_id}
-
-              >
-
-                <BookCover
-
-                  coverImage={
-                    book.cover_image
-                  }
-
-                  title={
-                    book.title
-                  }
-
-                />
-
-
-                <div className="dashboard-book-content">
-
-                  <strong>
-                    {book.title}
-                  </strong>
-
-                  <p>
-
-                    Due Date:{" "}
-
-                    {new Date(
-                      book.due_date
-                    ).toLocaleDateString()}
-
-                  </p>
-
-                </div>
-
-              </div>
-
-            ))}
-
-          </div>
-
-        </Card>
-
-      )}
-
-
-      {/* =====================================
-          BORROWED + RESERVATIONS
-      ===================================== */}
-
-      <section className="member-dashboard__grid">
-
-
-        {/* ===================================
-            RECENT BORROWED
-        =================================== */}
-
-        <Card>
-
-          <h2>
-            Recent Borrowed Books
-          </h2>
-
-
+          <h2>Recent Borrowed Books</h2>
           {data.borrowed.length > 0 ? (
-
             <div className="dashboard-book-list">
-
-              {data.borrowed
-
-                .slice(0, 5)
-
-                .map(book => (
-
-                  <div
-
-                    className="dashboard-list-item dashboard-book-item"
-
-                    key={book.transaction_id}
-
-                  >
-
-                    <BookCover
-
-                      coverImage={
-                        book.cover_image
-                      }
-
-                      title={
-                        book.title
-                      }
-
-                    />
-
-
-                    <div className="dashboard-book-content">
-
-                      <strong>
-                        {book.title}
-                      </strong>
-
-
-                      <p>
-
-                        Due Date:{" "}
-
-                        {new Date(
-                          book.due_date
-                        ).toLocaleDateString()}
-
-                      </p>
-
-
-                      <span>
-                        {book.status}
-                      </span>
-
-                    </div>
-
+              {data.borrowed.slice(0, 5).map((book) => (
+                <div className="dashboard-list-item dashboard-book-card" key={book.transaction_id}>
+                  <BookCover coverImage={book.cover_image} title={book.title} />
+                  <div className="dashboard-book-content">
+                    <strong>{book.title}</strong>
+                    {book.author && <p>By {book.author}</p>}
+                    {book.category && <p>{book.category}</p>}
+                    <p>Due Date: {new Date(book.due_date).toLocaleDateString()}</p>
+                    <span>{book.status}</span>
                   </div>
-
-                ))}
-
+                </div>
+              ))}
             </div>
-
-          ) : (
-
-            <p>
-              No borrowed books.
-            </p>
-
-          )}
-
+          ) : <EmptyState title="No borrowed books" message="Issued books will appear here." />}
         </Card>
-
-
-        {/* ===================================
-            RECENT RESERVATIONS
-        =================================== */}
 
         <Card>
-
-          <h2>
-            Recent Reservations
-          </h2>
-
-
+          <h2>Recent Reservations</h2>
           {data.reservations.length > 0 ? (
-
             <div className="dashboard-book-list">
-
-              {data.reservations
-
-                .slice(0, 5)
-
-                .map(item => (
-
-                  <div
-
-                    className="dashboard-list-item dashboard-book-item"
-
-                    key={
-                      item.reservation_id
-                    }
-
-                  >
-
-                    <BookCover
-
-                      coverImage={
-                        item.cover_image
-                      }
-
-                      title={
-                        item.title
-                      }
-
-                    />
-
-
-                    <div className="dashboard-book-content">
-
-                      <strong>
-                        {item.title}
-                      </strong>
-
-
-                      <p>
-
-                        Reserved on:{" "}
-
-                        {new Date(
-                          item.reservation_date
-                        ).toLocaleDateString()}
-
-                      </p>
-
-
-                      <span>
-                        {item.status}
-                      </span>
-
-                    </div>
-
+              {data.reservations.slice(0, 5).map((item) => (
+                <div className="dashboard-list-item dashboard-book-item" key={item.reservation_id}>
+                  <BookCover coverImage={item.cover_image} title={item.title} />
+                  <div className="dashboard-book-content">
+                    <strong>{item.title}</strong>
+                    <p>Reserved on: {new Date(item.reservation_date).toLocaleDateString()}</p>
+                    <span>{item.status}</span>
                   </div>
-
-                ))}
-
+                </div>
+              ))}
             </div>
-
-          ) : (
-
-            <p>
-              No reservations yet.
-            </p>
-
-          )}
-
+          ) : <EmptyState title="No reservations" message="Your reservations will appear here." />}
         </Card>
 
-
+        <Card>
+          <h2>Upcoming Returns</h2>
+          {upcomingReturns.length > 0 ? (
+            <div className="dashboard-book-list">
+              {upcomingReturns.map((book) => (
+                <div className="dashboard-list-item dashboard-book-item" key={book.transaction_id}>
+                  <BookCover coverImage={book.cover_image} title={book.title} />
+                  <div className="dashboard-book-content">
+                    <strong>{book.title}</strong>
+                    <p>Due: {new Date(book.due_date).toLocaleDateString()}</p>
+                    <span>{formatDueStatus(book)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : <EmptyState title="No upcoming returns" message="You have no active loans due soon." />}
+        </Card>
       </section>
 
 
@@ -679,7 +457,7 @@ function MemberDashboard() {
           QUICK ACTIONS
       ===================================== */}
 
-      <Card>
+      <Card className="member-dashboard__quick-actions">
 
         <h2>
           Quick Actions
@@ -732,6 +510,8 @@ function MemberDashboard() {
           >
             Payment History
           </button>
+
+          <button onClick={() => navigate("/member/contact")}>Contact Library</button>
 
 
         </div>

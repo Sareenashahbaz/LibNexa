@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
-import PageHeader from "../../layouts/PageHeader";
 import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { useFeedback } from "../../context/FeedbackContext";
 import memberPortalService from "../../services/memberPortalService";
 import "./MemberReservations.css";
 
 function MemberReservations() {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [confirmation, setConfirmation] = useState(null);
+  const [processing, setProcessing] = useState(false);
+  const { notify } = useFeedback();
 
   // Backend base URL for book cover images
   const API_BASE_URL = "http://localhost:5000";
@@ -65,13 +70,23 @@ function MemberReservations() {
     (item) => item.status === "Cancelled"
   ).length;
 
+  const cancelReservation = async () => {
+    if (!confirmation) return;
+    try {
+      setProcessing(true);
+      await memberPortalService.cancelReservation(confirmation.reservation_id);
+      setReservations((current) => current.map((item) => item.reservation_id === confirmation.reservation_id ? { ...item, status: "Cancelled" } : item));
+      notify("Reservation cancelled successfully.");
+      setConfirmation(null);
+    } catch (error) {
+      notify(error.response?.data?.message || "Unable to cancel reservation.", "error");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   return (
     <section className="resource-page">
-      <PageHeader
-        title="My Reservations"
-        description="View your reserved books and reservation status."
-      />
-
       {/* Reservation Summary */}
       <div className="reservation-summary">
         <div className="summary-card">
@@ -180,12 +195,23 @@ function MemberReservations() {
                       </p>
                     </div>
                   </div>
+                  {reservation.status === "Pending" && <Button size="small" className="reservation-cancel-btn" onClick={() => setConfirmation(reservation)}>Cancel Reservation</Button>}
                 </div>
               );
             })}
           </div>
         )}
       </Card>
+      <ConfirmDialog
+        isOpen={Boolean(confirmation)}
+        onClose={() => !processing && setConfirmation(null)}
+        onConfirm={cancelReservation}
+        loading={processing}
+        title="Cancel Reservation"
+        message={`Are you sure you want to cancel "${confirmation?.title}"?`}
+        confirmLabel="Cancel Reservation"
+        variant="danger"
+      />
     </section>
   );
 }

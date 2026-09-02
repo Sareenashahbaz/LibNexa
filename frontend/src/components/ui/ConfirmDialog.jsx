@@ -1,8 +1,8 @@
 import Button from "./Button";
 import Modal from "./Modal";
 
-function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, details, confirmLabel = "Confirm", variant = "primary", loading = false }) {
-  return <Modal isOpen={isOpen} onClose={loading ? undefined : onClose} title={title}>
+function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, details, confirmLabel = "Confirm", variant = "primary", loading = false, size = "default" }) {
+  return <Modal isOpen={isOpen} onClose={loading ? undefined : onClose} title={title} size={size}>
     <div className="confirm-dialog">
       <p>{message}</p>
       {details && <div className="confirm-dialog__details">{details}</div>}

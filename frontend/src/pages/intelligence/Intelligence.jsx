@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
-import PageHeader from "../../layouts/PageHeader";
 import Button from "../../components/ui/Button";
 import intelligenceService from "../../services/intelligenceService";
 import "./Intelligence.css";
@@ -37,7 +36,8 @@ function Intelligence() {
   };
 
   useEffect(() => {
-    loadIntelligence();
+    const timer = window.setTimeout(() => loadIntelligence(), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   if (!data && !error) {
@@ -76,17 +76,6 @@ function Intelligence() {
 
   return (
     <section className="resource-page">
-
-      <PageHeader
-        eyebrow="Rule-Based Decision Support"
-        title="Intelligence Centre"
-        description="Analyze library activity, inventory, reservations, fines, and member behavior to support operational decisions."
-        actions={
-          <Button onClick={intelligenceService.downloadIntelligenceReport}>
-            Download Intelligence Report
-          </Button>
-        }
-      />
 
       {error && (
         <div className="intel-error">
@@ -138,6 +127,8 @@ function Intelligence() {
               </div>
 
             </div>
+
+            <Button onClick={intelligenceService.downloadIntelligenceReport}>Download report</Button>
 
           </Card>
 

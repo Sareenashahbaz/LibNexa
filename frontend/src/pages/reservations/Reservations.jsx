@@ -1,61 +1,58 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import Button from "../../components/ui/Button";
 import ResourcePage from "../../components/common/ResourcePage";
 import reservationService from "../../services/reservationService";
 import bookService from "../../services/bookService";
 import memberService from "../../services/memberService";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { useFeedback } from "../../context/FeedbackContext";
+
+const searchOutOfStockBooks = async (keyword) => (await bookService.search(keyword)).filter((book) => book.available_copies === 0);
 
 function Reservations() {
-  const [bookOptions, setBookOptions] = useState([]);
-  const [memberOptions, setMemberOptions] = useState([]);
+  const [confirmation, setConfirmation] = useState(null);
+  const [processing, setProcessing] = useState(false);
+  const { notify } = useFeedback();
 
-  useEffect(() => {
-    bookService.getAll().then((books) => {
-      setBookOptions(
-        books
-          .filter((b) => b.available_copies === 0)
-          .map((b) => ({ value: b.book_id, label: `${b.title} (out of stock)` }))
-      );
-    });
-    memberService.getAll().then((members) => {
-      setMemberOptions(
-        members.map((m) => ({ value: m.member_id, label: `${m.full_name} (${m.email})` }))
-      );
-    });
-  }, []);
-
-  const fields = [
+  const fields = useMemo(() => [
     {
-      name: "member_id",
+      type: "searchable",
+      valueKey: "member_id",
+      search: memberService.search,
+      getOptionLabel: (member) => `${member.full_name} (${member.email})`,
+      placeholder: "Search name, email, or member ID...",
       label: "Member",
-      type: "select",
-      required: true,
-      options: memberOptions,
-      placeholder: memberOptions.length ? "Select a member" : "Loading members...",
     },
     {
-      name: "book_id",
+      type: "searchable",
+      valueKey: "book_id",
+      search: searchOutOfStockBooks,
+      getOptionLabel: (book) => `${book.title} by ${book.author} (out of stock)`,
       label: "Book",
-      type: "select",
-      required: true,
-      options: bookOptions,
-      placeholder: bookOptions.length
-        ? "Select a book"
-        : "No out-of-stock books to reserve",
+      placeholder: "Search title, author, or category...",
     },
-  ];
+  ], []);
 
   const handleCancel = async (row, refresh) => {
-    if (!window.confirm(`Cancel reservation for "${row.title}"?`)) return;
+    setConfirmation({ row, refresh });
+  };
+
+  const confirmCancel = async () => {
+    if (!confirmation) return;
     try {
-      await reservationService.cancel(row.reservation_id);
-      refresh();
+      setProcessing(true);
+      await reservationService.cancel(confirmation.row.reservation_id);
+      await confirmation.refresh();
+      notify(`Reservation for "${confirmation.row.title}" was cancelled.`);
+      setConfirmation(null);
     } catch (err) {
-      alert(err.response?.data?.message || "Couldn't cancel this reservation.");
+      notify(err.response?.data?.message || "Couldn't cancel this reservation.", "error");
+    } finally {
+      setProcessing(false);
     }
   };
 
-  return (
+  return (<>
     <ResourcePage
       title="Reservations"
       description="Monitor the reservation queue and respond to reader demand."
@@ -63,6 +60,7 @@ function Reservations() {
       create={reservationService.create}
       fields={fields}
       actionLabel="Create reservation"
+      modalSize="default"
       columns={[
         { key: "full_name", label: "Member" },
         { key: "title", label: "Book" },
@@ -77,7 +75,18 @@ function Reservations() {
         )
       }
     />
-  );
+    <ConfirmDialog
+      isOpen={Boolean(confirmation)}
+      onClose={() => !processing && setConfirmation(null)}
+      onConfirm={confirmCancel}
+      loading={processing}
+      title="Cancel reservation"
+      message={`Cancel reservation for "${confirmation?.row?.title}"?`}
+      details={<p>This will remove the reservation from the active queue.</p>}
+      confirmLabel="Cancel reservation"
+      variant="danger"
+    />
+  </>);
 }
 
 export default Reservations;

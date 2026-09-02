@@ -117,18 +117,22 @@ const deactivateMember = (id, callback) => {
 const searchMembers = (keyword, callback) => {
 
     const sql = `
-        SELECT *
+                SELECT member_id, full_name, email, phone, status
         FROM members
-        WHERE full_name LIKE ?
-        OR email LIKE ?
-        OR phone LIKE ?
+                WHERE status = 'Active'
+                    AND (full_name LIKE ?
+                    OR email LIKE ?
+                    OR phone LIKE ?
+                    OR CAST(member_id AS CHAR) LIKE ?)
+                ORDER BY full_name ASC
+                LIMIT 20
     `;
 
     const searchTerm = `%${keyword}%`;
 
     db.query(
         sql,
-        [searchTerm, searchTerm, searchTerm],
+        [searchTerm, searchTerm, searchTerm, searchTerm],
         callback
     );
 };

@@ -64,6 +64,11 @@ const memberPortalService = {
     return response.data;
   },
 
+  cancelReservation: async (reservationId) => {
+    const response = await api.put(`/reservations/cancel/${reservationId}`);
+    return response.data;
+  },
+
   getFines: async () => {
     const response = await api.get(
       "/fines/my"

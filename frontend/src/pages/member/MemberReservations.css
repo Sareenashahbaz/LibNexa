@@ -333,3 +333,16 @@
     height: 210px;
   }
 }
+
+.reservation-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.reservation-summary .summary-card { padding: var(--space-4); border-radius: var(--radius-md); }
+.reservation-summary span { font-size: 28px; }
+.reservation-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 280px)); gap: var(--space-4); }
+.reservation-card { padding: var(--space-4); border-radius: var(--radius-md); }
+.reservation-book-cover { height: 170px; margin-bottom: var(--space-3); }
+.reservation-header { margin-bottom: var(--space-3); }
+.reservation-cancel-btn { width: 100%; background: #2563eb; color: #fff; }
+.reservation-cancel-btn:hover { background: #1d4ed8; }
+.reservation-cancel-btn { margin-top: var(--space-4); }
+
+@media (max-width: 600px) { .reservation-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reservation-grid { grid-template-columns: 1fr; } }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import PageHeader from "../../layouts/PageHeader";
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 
@@ -49,9 +48,8 @@ function MemberPayments() {
 
 
     useEffect(() => {
-
-        loadPayments();
-
+        const timer = window.setTimeout(() => loadPayments(), 0);
+        return () => window.clearTimeout(timer);
     }, []);
 
 
@@ -96,15 +94,6 @@ function MemberPayments() {
     return (
 
         <section className="resource-page">
-
-
-            <PageHeader
-
-                title="Payment History"
-
-                description="View your completed fine payments and transaction records."
-
-            />
 
 
             {/* ================================

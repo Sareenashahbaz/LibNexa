@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import PageHeader from "../../layouts/PageHeader";
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 
 import memberPortalService from "../../services/memberPortalService";
 import api from "../../services/api";
+import { useFeedback } from "../../context/FeedbackContext";
 
 import "./MemberFines.css";
 
@@ -24,6 +24,7 @@ function MemberFines() {
 
   const [processing, setProcessing] =
     useState(false);
+  const { notify } = useFeedback();
 
 
   /*
@@ -113,9 +114,13 @@ function MemberFines() {
 
 
   useEffect(() => {
-
-    loadData();
-
+    let cancelled = false;
+    const load = async () => {
+      await loadData();
+      if (cancelled) return;
+    };
+    load();
+    return () => { cancelled = true; };
   }, []);
 
 
@@ -183,9 +188,7 @@ function MemberFines() {
       );
 
 
-      alert(
-        "Payment completed successfully"
-      );
+      notify("Payment completed successfully.");
 
 
       setSelectedFine(null);
@@ -202,10 +205,7 @@ function MemberFines() {
       );
 
 
-      alert(
-        error.response?.data?.message ||
-        "Payment failed"
-      );
+      notify(error.response?.data?.message || "Payment failed.", "error");
 
 
     } finally {
@@ -220,16 +220,6 @@ function MemberFines() {
   return (
 
     <section className="resource-page">
-
-
-      <PageHeader
-
-        title="My Fines"
-
-        description=
-        "View your fines and complete payments."
-
-      />
 
 
       {/* ===============================

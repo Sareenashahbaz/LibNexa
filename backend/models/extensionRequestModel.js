@@ -1,7 +1,7 @@
 const transactions = require('./transactionModel');
 
 const createForMember = async (userId, transactionId, requestedDueDate, requestMessage) => transactions.withTransaction(async (query) => {
-    const rows = await query(`SELECT t.transaction_id, t.book_id, t.due_date, t.status FROM transactions t JOIN members m ON m.member_id = t.member_id WHERE t.transaction_id = ? AND m.user_id = ? FOR UPDATE`, [transactionId, userId]);
+    const rows = await query(`SELECT t.transaction_id, t.book_id, DATE_FORMAT(t.due_date, '%Y-%m-%d') AS due_date, t.status FROM transactions t JOIN members m ON m.member_id = t.member_id WHERE t.transaction_id = ? AND m.user_id = ? FOR UPDATE`, [transactionId, userId]);
     if (!rows.length) throw Object.assign(new Error('Issued transaction not found.'), { statusCode: 404 });
     const loan = rows[0];
     if (loan.status !== 'Issued' || !loan.due_date) throw Object.assign(new Error('Only an active issued book can be extended.'), { statusCode: 400 });
@@ -18,7 +18,7 @@ const getForMember = userId => transactions.query(`SELECT e.extension_request_id
 const getPending = () => transactions.query(`SELECT e.extension_request_id, e.transaction_id, e.requested_due_date, e.request_message, e.requested_at, m.full_name, b.title, t.due_date FROM extension_requests e JOIN transactions t ON t.transaction_id = e.transaction_id JOIN members m ON m.member_id = t.member_id JOIN books b ON b.book_id = t.book_id WHERE e.status = 'Pending' ORDER BY e.requested_at ASC`);
 
 const review = async (requestId, reviewerId, approved, reviewerReason) => transactions.withTransaction(async (query) => {
-    const rows = await query(`SELECT e.extension_request_id, e.status AS request_status, e.requested_due_date, t.transaction_id, t.book_id, t.status AS transaction_status, t.return_date, t.due_date FROM extension_requests e JOIN transactions t ON t.transaction_id = e.transaction_id WHERE e.extension_request_id = ? FOR UPDATE`, [requestId]);
+    const rows = await query(`SELECT e.extension_request_id, DATE_FORMAT(e.requested_due_date, '%Y-%m-%d') AS requested_due_date, e.status AS request_status, t.transaction_id, t.book_id, t.status AS transaction_status, t.return_date, DATE_FORMAT(t.due_date, '%Y-%m-%d') AS due_date FROM extension_requests e JOIN transactions t ON t.transaction_id = e.transaction_id WHERE e.extension_request_id = ? FOR UPDATE`, [requestId]);
     if (!rows.length) throw Object.assign(new Error('Extension request not found.'), { statusCode: 404 });
     const request = rows[0];
     if (request.request_status !== 'Pending') throw Object.assign(new Error('This extension request has already been reviewed.'), { statusCode: 400 });

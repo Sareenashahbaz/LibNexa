@@ -20,11 +20,11 @@ import {
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 import StatCard from "../../components/ui/StatCard";
-import PageHeader from "../../layouts/PageHeader";
 import analyticsService from "../../services/analyticsService";
 import useAuth from "../../hooks/useAuth";
 
 import "./Dashboard.css";
+import "./AdminDashboardRefinement.css";
 
 
 const formatNumber = (value) =>
@@ -165,14 +165,6 @@ function Dashboard() {
   return (
 
     <section className="dashboard">
-
-
-      <PageHeader
-        eyebrow="Overview"
-        title="Library command center"
-        description="A real-time view of circulation, inventory, and member activity."
-      />
-
 
 
       {error && (

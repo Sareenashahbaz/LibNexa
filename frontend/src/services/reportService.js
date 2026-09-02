@@ -38,9 +38,7 @@ const download = async (path, filename) => {
       error
     );
 
-    alert(
-      "Couldn't generate this report. You may not have permission, or the server had an issue."
-    );
+    throw new Error("Couldn't generate this report. You may not have permission, or the server had an issue.", { cause: error });
   }
 };
 

@@ -10,11 +10,11 @@ const getNotifications = async (req, res) => {
         const notifications = [];
 
         if (isMember) {
-            const [loans, dueSoon, reservations, fines] = await Promise.all([
+            const [loans, dueSoon, reservations, fines, extensions] = await Promise.all([
                 query(`SELECT t.transaction_id, b.title, t.due_date
                     FROM transactions t JOIN members m ON t.member_id = m.member_id
                     JOIN books b ON t.book_id = b.book_id
-                    WHERE m.user_id = ? AND t.status = 'Issued' AND t.due_date < CURDATE()
+                    WHERE m.user_id = ? AND t.status IN ('Issued', 'Overdue') AND t.due_date < CURDATE()
                     ORDER BY t.due_date ASC LIMIT 5`, [req.user.user_id]),
                 query(`SELECT t.transaction_id, b.title, t.due_date
                     FROM transactions t JOIN members m ON t.member_id = m.member_id
@@ -31,12 +31,18 @@ const getNotifications = async (req, res) => {
                     FROM fines f JOIN transactions t ON f.transaction_id = t.transaction_id
                     JOIN members m ON t.member_id = m.member_id JOIN books b ON t.book_id = b.book_id
                     WHERE m.user_id = ? AND f.paid_status = 'Unpaid'
-                    ORDER BY f.created_at DESC LIMIT 5`, [req.user.user_id])
+                    ORDER BY f.created_at DESC LIMIT 5`, [req.user.user_id]),
+                query(`SELECT e.extension_request_id, e.status, e.reviewer_reason, b.title
+                    FROM extension_requests e JOIN transactions t ON e.transaction_id = t.transaction_id
+                    JOIN members m ON t.member_id = m.member_id JOIN books b ON t.book_id = b.book_id
+                    WHERE m.user_id = ? AND e.status IN ('Approved', 'Rejected')
+                    ORDER BY e.reviewed_at DESC LIMIT 5`, [req.user.user_id])
             ]);
             loans.forEach((item) => notifications.push({ type: 'overdue', message: `"${item.title}" is overdue.`, link: '/member/borrowed' }));
             dueSoon.forEach((item) => notifications.push({ type: 'due-soon', message: `"${item.title}" is due tomorrow.`, link: '/member/borrowed' }));
             reservations.forEach((item) => notifications.push({ type: 'reservation', message: `Reservation pending for "${item.title}".`, link: '/member/reservations' }));
             fines.forEach((item) => notifications.push({ type: 'fine', message: `Unpaid fine for "${item.title}": ${item.fine_amount}.`, link: '/member/fines' }));
+            extensions.forEach((item) => notifications.push({ type: `extension-${item.status.toLowerCase()}`, message: `Extension request for "${item.title}" was ${item.status.toLowerCase()}.`, link: '/member/borrowed' }));
         } else {
             const [loans, dueSoon, reservations, fines] = await Promise.all([
                 query(`SELECT t.transaction_id, m.full_name, b.title

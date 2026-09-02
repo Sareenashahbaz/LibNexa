@@ -187,10 +187,12 @@ function Inquiries() {
   */
 
   useEffect(() => {
-
-    loadInquiries();
-    loadStatistics();
-    loadLibrarians();
+    const timer = window.setTimeout(() => {
+      loadInquiries();
+      loadStatistics();
+      loadLibrarians();
+    }, 0);
+    return () => window.clearTimeout(timer);
 
   }, []);
 
@@ -509,38 +511,6 @@ function Inquiries() {
 
     <div className="inquiries-page">
 
-      {/* ==========================================
-          PAGE HEADER
-      =========================================== */}
-
-      <div className="inquiries-header">
-
-        <div>
-
-          <div className="inquiries-title-row">
-
-            <div className="inquiries-title-icon">
-              <FaEnvelope />
-            </div>
-
-            <div>
-
-              <h1>
-                Contact Inquiries
-              </h1>
-
-              <p>
-                Review, assign and manage
-                public contact inquiries.
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
 
 
       {/* ==========================================

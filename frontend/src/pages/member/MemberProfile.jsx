@@ -7,7 +7,6 @@ import {
     FaShieldAlt
 } from "react-icons/fa";
 
-import PageHeader from "../../layouts/PageHeader";
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 
@@ -105,12 +104,13 @@ function MemberProfile() {
             return;
         }
 
-        setFormData({
+        const timer = window.setTimeout(() => setFormData({
             full_name: profile.full_name || "",
             email: profile.email || "",
             phone: profile.phone || "",
             address: profile.address || ""
-        });
+        }), 0);
+        return () => window.clearTimeout(timer);
 
     }, [profile]);
 
@@ -183,9 +183,11 @@ function MemberProfile() {
                 "app_theme_Member"
             ) || "Light Mode";
 
-        setTheme(savedTheme);
+        const timer = window.setTimeout(() => setTheme(savedTheme), 0);
 
         applyTheme(savedTheme);
+
+        return () => window.clearTimeout(timer);
 
     }, []);
 
@@ -704,11 +706,6 @@ function MemberProfile() {
 
             <section className="resource-page">
 
-                <PageHeader
-                    title="My Profile"
-                    description="Manage your personal information and account security."
-                />
-
                 <Card>
 
                     <div className="profile-error">
@@ -760,12 +757,6 @@ function MemberProfile() {
 
         <section className="resource-page">
 
-            <PageHeader
-                title="My Profile"
-                description="Manage your personal information and account security."
-            />
-
-
             {/* ==========================================
                 GLOBAL ALERTS
             ========================================== */}
@@ -800,7 +791,8 @@ function MemberProfile() {
                 PROFILE OVERVIEW
             ========================================== */}
 
-            <Card>
+            <div className="member-profile-primary-grid">
+            <Card className="member-profile-card">
 
                 <div className="profile-overview">
 
@@ -948,7 +940,7 @@ function MemberProfile() {
                 PERSONAL INFORMATION
             ========================================== */}
 
-            <Card>
+            <Card className="member-personal-card">
 
                 <div className="profile-section-header">
 
@@ -1120,13 +1112,15 @@ function MemberProfile() {
                 </div>
 
             </Card>
+            </div>
 
 
             {/* ==========================================
                 APPEARANCE
             ========================================== */}
 
-            <Card>
+            <div className="member-settings-grid">
+            <Card className="member-appearance-card">
 
                 <div className="settings-section-header">
 
@@ -1313,7 +1307,7 @@ function MemberProfile() {
                 ACCOUNT SECURITY
             ========================================== */}
 
-            <Card>
+            <Card className="member-security-card">
 
                 <div className="security-header">
 
@@ -1323,7 +1317,7 @@ function MemberProfile() {
 
                     <div>
 
-                        <span className="profile-section-eyebrow">
+                        <span className="profile-section-eyebrow security-card-title">
                             Account Security
                         </span>
 
@@ -1361,7 +1355,7 @@ function MemberProfile() {
                             </h3>
 
                             <p>
-                                Use a password that you do not use on other websites or services.
+                                Update your account password below.
                             </p>
 
                         </div>
@@ -1715,6 +1709,7 @@ function MemberProfile() {
                 </form>
 
             </Card>
+            </div>
 
         </section>
 

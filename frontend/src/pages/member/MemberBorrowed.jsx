@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import PageHeader from "../../layouts/PageHeader";
 import Card from "../../components/ui/Card";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import Modal from "../../components/ui/Modal";
+import { useFeedback } from "../../context/FeedbackContext";
 import memberPortalService from "../../services/memberPortalService";
 import "./MemberBorrowed.css";
 
@@ -8,6 +10,10 @@ function MemberBorrowed() {
   const [borrowedBooks, setBorrowedBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [extensionDates, setExtensionDates] = useState({});
+  const [extensionBook, setExtensionBook] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [validationMessage, setValidationMessage] = useState("");
+  const { notify } = useFeedback();
 
   // Backend base URL for book cover images
   const API_BASE_URL = "http://localhost:5000";
@@ -58,10 +64,16 @@ function MemberBorrowed() {
     fetchBorrowedBooks();
   }, []);
 
-  // Calculate due status
-  const calculateDueStatus = (dueDate) => {
+  // Display the backend's overdue calculation and keep date formatting in the UI.
+  const calculateDueStatus = (book) => {
+    if (Number(book.is_overdue)) {
+      return {
+        text: `${book.overdue_days || 0} day(s) overdue`,
+        type: "overdue",
+      };
+    }
     const today = new Date();
-    const due = new Date(dueDate);
+    const due = new Date(book.due_date);
 
     const difference = Math.ceil(
       (due - today) /
@@ -88,21 +100,21 @@ function MemberBorrowed() {
   const today = new Date();
 
   const activeLoans = borrowedBooks.filter(
-    (book) => book.return_date === null
+    (book) => book.return_date == null
   ).length;
 
   const overdueBooks = borrowedBooks.filter(
     (book) => {
       return (
-        book.return_date === null &&
-        new Date(book.due_date) < today
+        book.return_date == null &&
+        Number(book.is_overdue)
       );
     }
   ).length;
 
   const dueSoonBooks = borrowedBooks.filter(
     (book) => {
-      if (book.return_date !== null) {
+      if (book.return_date != null) {
         return false;
       }
 
@@ -116,24 +128,33 @@ function MemberBorrowed() {
 
   const requestExtension = async (book) => {
     const requested_due_date = extensionDates[book.transaction_id];
-    if (!requested_due_date) return alert("Choose a requested due date first.");
+    if (!requested_due_date) {
+      setValidationMessage("Choose a requested due date first.");
+      return;
+    }
+    setExtensionBook(book);
+  };
+
+  const confirmExtension = async () => {
+    const book = extensionBook;
+    if (!book) return;
+    const requested_due_date = extensionDates[book.transaction_id];
     try {
       await memberPortalService.requestExtension(book.transaction_id, { requested_due_date });
-      alert("Extension request submitted for staff review.");
+      notify("Extension request submitted for staff review.");
+      setFeedback({ type: "success", message: "Extension request submitted successfully." });
+      setExtensionBook(null);
       const data = await memberPortalService.getBorrowedBooks();
       setBorrowedBooks(Array.isArray(data) ? data : []);
     } catch (error) {
-      alert(error.response?.data?.message || "Unable to request an extension.");
+      notify(error.response?.data?.message || "Unable to request an extension.", "error");
+      setFeedback({ type: "error", message: error.response?.data?.message || "Unable to request an extension." });
     }
   };
 
   return (
     <section className="resource-page">
-      <PageHeader
-        title="My Borrowed Books"
-        description="Track your borrowed books, due dates and loan status."
-      />
-
+      {feedback && <div className={`member-page-feedback member-page-feedback--${feedback.type}`} role="alert">{feedback.message}<button type="button" aria-label="Dismiss message" onClick={() => setFeedback(null)}>×</button></div>}
       {/* Summary */}
       <div className="borrow-summary">
         <div className="summary-card">
@@ -232,15 +253,11 @@ function MemberBorrowed() {
                   {!book.return_date && (
                     <div
                       className={`due-badge ${
-                        calculateDueStatus(
-                          book.due_date
-                        ).type
+                        calculateDueStatus(book).type
                       }`}
                     >
                       {
-                        calculateDueStatus(
-                          book.due_date
-                        ).text
+                        calculateDueStatus(book).text
                       }
                     </div>
                   )}
@@ -258,6 +275,19 @@ function MemberBorrowed() {
           </div>
         )}
       </Card>
+      <ConfirmDialog
+        isOpen={Boolean(extensionBook)}
+        onClose={() => setExtensionBook(null)}
+        onConfirm={confirmExtension}
+        title="Request extension"
+        message={`Request a new due date for "${extensionBook?.title}"?`}
+        details={<p>Current due date: {extensionBook?.due_date ? new Date(extensionBook.due_date).toLocaleDateString() : "—"}. Requested date: {extensionBook && extensionDates[extensionBook.transaction_id] ? new Date(extensionDates[extensionBook.transaction_id]).toLocaleDateString() : "—"}.</p>}
+        confirmLabel="Submit request"
+      />
+      <Modal isOpen={Boolean(validationMessage)} onClose={() => setValidationMessage("")} title="Extension Request">
+        <p>{validationMessage}</p>
+        <div className="borrow-info"><button className="book-action-btn" onClick={() => setValidationMessage("")}>OK</button></div>
+      </Modal>
     </section>
   );
 }

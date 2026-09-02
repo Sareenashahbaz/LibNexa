@@ -28,6 +28,10 @@
   min-width: 0;
 }
 
+.intel-card:first-child { display: flex; flex-direction: column; }
+.intel-card:first-child > .health { flex: 1; }
+.intel-card:first-child > .btn { align-self: flex-start; margin-top: 1rem; }
+
 .full-width-card {
   grid-column: 1 / -1;
 }
@@ -266,7 +270,7 @@
 
 .intel-table {
   width: 100%;
-  min-width: 760px;
+  min-width: 0;
 
   border-collapse: separate;
   border-spacing: 0;
@@ -287,9 +291,8 @@
 .intel-table th {
   padding: 0.85rem 1rem;
 
-  background: var(--color-surface);
-
-  color: var(--color-heading);
+  background: var(--color-primary);
+  color: #ffffff;
 
   font-size: 0.68rem;
   font-weight: 700;
@@ -354,6 +357,9 @@
 .intel-table td:last-child {
   min-width: 220px;
 }
+
+.intel-table th, .intel-table td { padding: .65rem .75rem; }
+.intel-table td:last-child { white-space: normal; overflow-wrap: anywhere; }
 
 
 /* =========================================================

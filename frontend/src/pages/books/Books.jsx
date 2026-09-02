@@ -4,10 +4,11 @@ import Table from "../../components/ui/Table";
 import Modal from "../../components/ui/Modal";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { useFeedback } from "../../context/FeedbackContext";
 import SearchBar from "../../components/ui/SearchBar";
 import Badge from "../../components/ui/Badge";
 import Loader from "../../components/ui/Loader";
-import PageHeader from "../../layouts/PageHeader";
 import bookService from "../../services/bookService";
 import "./Books.css";
 
@@ -37,6 +38,8 @@ function Books() {
   const [form, setForm] = useState(emptyForm);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const { notify } = useFeedback();
 
   const loadBooks = async () => {
     setLoading(true);
@@ -52,10 +55,6 @@ function Books() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    loadBooks();
-  }, []);
 
   // Debounced search-as-you-type
   useEffect(() => {
@@ -81,7 +80,6 @@ function Books() {
 
     return () => clearTimeout(timeout);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   const openAddModal = () => {
@@ -210,24 +208,21 @@ function Books() {
   };
 
   const handleDelete = async (book) => {
-    if (
-      !window.confirm(
-        `Remove "${book.title}" from active circulation?`
-      )
-    ) {
-      return;
-    }
+    setConfirmation({ type: "delete", book });
+  };
+
+  const confirmDelete = async () => {
+    const book = confirmation?.book;
+    if (!book) return;
 
     try {
       await bookService.remove(book.book_id);
       await loadBooks();
+      notify(`"${book.title}" was removed from active circulation.`);
+      setConfirmation(null);
     } catch (err) {
       console.error("Delete book error:", err);
-
-      alert(
-        err?.response?.data?.message ||
-          "Couldn't remove this book."
-      );
+      notify(err?.response?.data?.message || "Couldn't remove this book.", "error");
     }
   };
 
@@ -235,13 +230,11 @@ function Books() {
     try {
       await bookService.restore(book.book_id);
       await loadBooks();
+      notify(`"${book.title}" was restored.`);
     } catch (err) {
       console.error("Restore book error:", err);
 
-      alert(
-        err?.response?.data?.message ||
-          "Couldn't restore this book."
-      );
+      notify(err?.response?.data?.message || "Couldn't restore this book.", "error");
     }
   };
 
@@ -359,12 +352,6 @@ function Books() {
 
   return (
     <section className="books">
-      <PageHeader
-        eyebrow="Catalogue"
-        title="Book Management"
-        description="Add, update, and track every title in your collection."
-      />
-
       <div className="books__toolbar">
         <SearchBar
           value={search}
@@ -402,6 +389,7 @@ function Books() {
       <Modal
         isOpen={modalOpen}
         onClose={closeModal}
+        size="large"
         title={
           editingBook
             ? "Edit Book"
@@ -566,6 +554,16 @@ function Books() {
           </div>
         </form>
       </Modal>
+      <ConfirmDialog
+        isOpen={Boolean(confirmation)}
+        onClose={() => !saving && setConfirmation(null)}
+        onConfirm={confirmDelete}
+        title="Remove book"
+        message={`Remove "${confirmation?.book?.title}" from active circulation?`}
+        details={<p>The book record will be kept, but members will no longer be able to request it.</p>}
+        confirmLabel="Remove book"
+        variant="danger"
+      />
     </section>
   );
 }

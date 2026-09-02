@@ -5,9 +5,9 @@ import Button from "../ui/Button";
 import Card from "../ui/Card";
 import EmptyState from "../ui/EmptyState";
 import Input from "../ui/Input";
+import SearchableSelect from "../ui/SearchableSelect";
 import Loader from "../ui/Loader";
 import Modal from "../ui/Modal";
-import PageHeader from "../../layouts/PageHeader";
 import "./ResourcePage.css";
 
 const statusTone = (value) =>
@@ -17,6 +17,8 @@ const statusTone = (value) =>
     returned: "success",
     paid: "success",
     pending: "warning",
+    approved: "success",
+    rejected: "danger",
     overdue: "danger",
     cancelled: "danger",
     inactive: "danger",
@@ -32,8 +34,6 @@ const getRowId = (row) =>
 
 function ResourcePage({
   title,
-  description,
-  eyebrow = "Management",
   rows: initialRows,
   load,
   columns,
@@ -42,6 +42,9 @@ function ResourcePage({
   fields = [],
   actionLabel,
   renderActions,
+  toolbarAction,
+  modalSize = "large",
+  className = "",
 }) {
   const [rows, setRows] = useState(initialRows || []);
   const [loading, setLoading] = useState(!initialRows);
@@ -65,7 +68,11 @@ function ResourcePage({
   };
 
   useEffect(() => {
-    if (!initialRows) refresh();
+    if (!initialRows) {
+      const timer = window.setTimeout(() => refresh(), 0);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -105,10 +112,14 @@ function ResourcePage({
     event.preventDefault();
     try {
       setSaving(true);
+      const payload = { ...form };
+      fields.filter((field) => field.type === "searchable").forEach((field) => {
+        payload[field.name] = form[field.name]?.[field.valueKey] || "";
+      });
       if (editingRow) {
-        await update(getRowId(editingRow), form);
+        await update(getRowId(editingRow), payload);
       } else {
-        await create(form);
+        await create(payload);
       }
       setModalOpen(false);
       setEditingRow(null);
@@ -124,19 +135,7 @@ function ResourcePage({
   const showActionsColumn = Boolean(update) || Boolean(renderActions);
 
   return (
-    <section className="resource-page">
-      <PageHeader
-        eyebrow={eyebrow}
-        title={title}
-        description={description}
-        actions={
-          create && (
-            <Button onClick={openAddModal}>
-              <FaPlus /> {actionLabel || `Add ${title.slice(0, -1)}`}
-            </Button>
-          )
-        }
-      />
+    <section className={`resource-page ${className}`.trim()}>
 
       {error && (
         <div className="resource-page__error" role="alert">
@@ -145,13 +144,14 @@ function ResourcePage({
       )}
 
       <Card className="resource-page__card">
-        <div className="resource-page__toolbar">
-          <div>
+        <div className={`resource-page__toolbar ${toolbarAction ? "resource-page__toolbar--with-action" : ""}`}>
+          <div className="resource-page__toolbar-summary">
             <h2>{title}</h2>
             <p>
               {filtered.length} record{filtered.length === 1 ? "" : "s"}
             </p>
           </div>
+          {toolbarAction}
           <label className="resource-page__search">
             <FaSearch />
             <input
@@ -160,6 +160,7 @@ function ResourcePage({
               placeholder={`Search ${title.toLowerCase()}`}
             />
           </label>
+          {create && <Button onClick={openAddModal}><FaPlus /> {actionLabel || `Add ${title.slice(0, -1)}`}</Button>}
         </div>
 
         {loading ? (
@@ -222,11 +223,23 @@ function ResourcePage({
         <Modal
           isOpen={modalOpen}
           onClose={closeModal}
+          size={modalSize}
           title={editingRow ? `Edit ${title.slice(0, -1)}` : actionLabel || `Add ${title.slice(0, -1)}`}
         >
           <form className="resource-page__form" onSubmit={submit}>
             {fields.map((field) =>
-              field.type === "select" ? (
+              field.type === "searchable" ? (
+                <SearchableSelect
+                  key={field.name}
+                  label={field.label}
+                  value={form[field.name]}
+                  onChange={(option) => setForm({ ...form, [field.name]: option })}
+                  search={field.search}
+                  getOptionLabel={field.getOptionLabel}
+                  placeholder={field.placeholder}
+                  required={field.required}
+                />
+              ) : field.type === "select" ? (
                 <div className="input-group" key={field.name}>
                   {field.label && <label className="input-label">{field.label}</label>}
                   <select

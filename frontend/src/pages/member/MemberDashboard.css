@@ -341,3 +341,38 @@
   box-shadow:
     0 3px 10px rgba(0, 0, 0, 0.12);
 }
+
+.member-dashboard { gap: var(--space-4); }
+.member-dashboard__welcome { padding: var(--space-4); }
+.member-dashboard__welcome { background: var(--color-primary); border-color: var(--color-primary-dark); }
+.member-dashboard__welcome p, .member-dashboard__welcome strong { color: #fff; }
+.member-dashboard__welcome strong { font-size: var(--fs-lg); }
+.member-dashboard__stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }
+.member-dashboard__grid { gap: var(--space-4); }
+.member-dashboard__activity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.member-dashboard__activity-grid > .card, .member-dashboard__quick-actions { min-height: 260px; }
+.member-dashboard__quick-actions { padding: var(--space-4); }
+.member-dashboard__quick-actions .dashboard-actions { margin-top: var(--space-3); gap: var(--space-2); }
+.member-dashboard__quick-actions .dashboard-actions button { flex: 0 1 180px; min-height: 42px; padding: 10px 16px; }
+.dashboard-book-card { align-items: flex-start; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); box-shadow: var(--shadow-sm); }
+.dashboard-book-card .dashboard-book-cover { width: 58px; height: 80px; }
+.dashboard-book-card .dashboard-book-content { min-width: 0; }
+.dashboard-book-card .dashboard-book-content strong { margin-bottom: var(--space-1); }
+.dashboard-book-card .dashboard-book-content p { margin-bottom: var(--space-1); }
+.dashboard-book-card .dashboard-book-content span { padding: 4px 9px; }
+
+@media (max-width: 1100px) {
+  .member-dashboard__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .member-dashboard__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .member-dashboard__activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .member-dashboard__stats { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .member-dashboard__stats .stat-card { padding: var(--space-3); gap: var(--space-2); }
+  .member-dashboard__stats .stat-card__icon { width: 2.25rem; height: 2.25rem; flex-basis: 2.25rem; }
+  .member-dashboard__activity-grid { grid-template-columns: 1fr; }
+}

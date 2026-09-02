@@ -8,6 +8,7 @@ function Button({
   type = "button",
   disabled = false,
   fullWidth = false,
+  className = "",
   onClick,
 }) {
   const classNames = [
@@ -15,6 +16,7 @@ function Button({
     `btn--${variant}`,
     `btn--${size}`,
     fullWidth ? "btn--full" : "",
+    className,
   ]
     .filter(Boolean)
     .join(" ");

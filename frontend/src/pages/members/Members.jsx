@@ -1,6 +1,4 @@
-import { FaBan } from "react-icons/fa";
 import ResourcePage from "../../components/common/ResourcePage";
-import Button from "../../components/ui/Button";
 import memberService from "../../services/memberService";
 
 const fields = ["full_name", "email", "phone", "address", "membership_date"].map((name) => ({
@@ -20,6 +18,7 @@ function Members() {
       update={memberService.update}
       fields={fields}
       actionLabel="Add member"
+      modalSize="default"
       columns={[
         { key: "full_name", label: "Member" },
         { key: "email", label: "Email" },
@@ -27,25 +26,6 @@ function Members() {
         { key: "membership_date", label: "Joined" },
         { key: "status", label: "Status" },
       ]}
-      renderActions={(row, refresh) =>
-        row.status === "Active" && (
-          <Button
-            variant="outline"
-            size="small"
-            onClick={async () => {
-              if (!window.confirm(`Deactivate ${row.full_name}?`)) return;
-              try {
-                await memberService.deactivate(row.member_id);
-                refresh();
-              } catch (err) {
-                alert(err.response?.data?.message || "Couldn't deactivate this member.");
-              }
-            }}
-          >
-            <FaBan /> Deactivate
-          </Button>
-        )
-      }
     />
   );
 }

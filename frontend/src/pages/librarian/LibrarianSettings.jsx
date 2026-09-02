@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
-import PageHeader from "../../layouts/PageHeader";
 import settingsService from "../../services/settingsService";
 import useAuth from "../../hooks/useAuth";
 import { getProfileImageUrl } from "../../utils/profileImage";
@@ -769,11 +768,6 @@ export default function LibrarianSettings() {
   return (
 
     <section className="resource-page">
-
-      <PageHeader
-        title="Settings"
-        description="Manage your librarian account, preferences, and workspace."
-      />
 
       <Notification msg={notification} />
 

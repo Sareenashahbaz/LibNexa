@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import memberPortalService from "../../services/memberPortalService";
-import PageHeader from "../../layouts/PageHeader";
 import Card from "../../components/ui/Card";
 import bookService from "../../services/bookService";
 import Loader from "../../components/ui/Loader";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { useFeedback } from "../../context/FeedbackContext";
 import "./MemberBooks.css";
 
 function MemberBooks() {
@@ -15,6 +16,9 @@ function MemberBooks() {
 
   const [loading, setLoading] = useState(true);
   const [borrowing, setBorrowing] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const { notify } = useFeedback();
 
   // Backend base URL for book cover images
   const API_BASE_URL = "http://localhost:5000";
@@ -88,33 +92,53 @@ function MemberBooks() {
 
   // Reload books whenever search changes
   useEffect(() => {
-    loadBooks();
+    let cancelled = false;
+    const load = async () => {
+      try {
+        setLoading(true);
+        const data = search.trim()
+          ? await bookService.search(search)
+          : await bookService.getAll();
+        if (!cancelled) setBooks(data);
+      } catch (error) {
+        console.error("Books loading error:", error);
+        if (!cancelled) setBooks([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
   }, [search]);
 
   // Borrow book
   const handleBorrow = async (book) => {
     if (!member) {
-      alert("Member profile loading...");
+      notify("Member profile is still loading. Please try again.", "error");
       return;
     }
 
+    setConfirmation({ type: "borrow", book });
+  };
+
+  const confirmAction = async () => {
+    const { type, book } = confirmation;
     try {
-      setBorrowing(book.book_id);
+      if (type === "borrow") {
+        setBorrowing(book.book_id);
+        await memberPortalService.borrowBook({ book_id: book.book_id });
+        setFeedback({ type: "success", message: "Borrow request submitted successfully. Awaiting library issuance." });
+      } else {
+        await memberPortalService.reserveBook({ book_id: book.book_id });
+          setFeedback({ type: "success", message: "Book reservation submitted successfully." });
+      }
 
-      const borrowData = { book_id: book.book_id };
-
-      await memberPortalService.borrowBook(borrowData);
-
-      alert("Borrow request submitted. It is pending library issuance and is not yet officially borrowed.");
-
-      loadBooks();
+      await loadBooks();
+      setConfirmation(null);
     } catch (error) {
-      console.error("Borrow error:", error);
-
-      alert(
-        error.response?.data?.message ||
-          "Unable to borrow book"
-      );
+      console.error(`${type} error:`, error);
+      setFeedback({ type: "error", message: error.response?.data?.message || `Unable to ${type} book.` });
+      notify(error.response?.data?.message || `Unable to ${type} book.`, "error");
     } finally {
       setBorrowing(null);
     }
@@ -122,36 +146,12 @@ function MemberBooks() {
 
   // Reserve book
   const handleReserve = async (book) => {
-    try {
-      const response = await memberPortalService.reserveBook({
-        book_id: book.book_id,
-      });
-
-      console.log("Reservation successful:", response);
-
-      alert("Book reserved successfully");
-
-      await loadBooks();
-    } catch (error) {
-      console.error(
-        "Reservation failed:",
-        error.response?.data || error
-      );
-
-      alert(
-        error.response?.data?.message ||
-          "Unable to reserve book"
-      );
-    }
+    setConfirmation({ type: "reserve", book });
   };
 
   return (
     <section className="resource-page">
-      <PageHeader
-        title="Explore Books"
-        description="Search the catalogue and request books for library issuance."
-      />
-
+      {feedback && <div className={`member-page-feedback member-page-feedback--${feedback.type}`} role="alert">{feedback.message}<button type="button" aria-label="Dismiss message" onClick={() => setFeedback(null)}>×</button></div>}
       <Card>
         <div className="member-search-wrapper">
           <input
@@ -204,8 +204,8 @@ function MemberBooks() {
                     )}
                   </div>
 
-                  {/* Book Information */}
-                  <div className="book-header">
+                  <div className="member-book-content">
+                    <div className="book-header">
                     <h3>{book.title}</h3>
 
                     <span
@@ -219,54 +219,53 @@ function MemberBooks() {
                         ? "Available"
                         : "Unavailable"}
                     </span>
+                    </div>
+
+                    <p>
+                      <strong>Author:</strong>{" "}
+                      {book.author}
+                    </p>
+
+                    <p>
+                      <strong>Category:</strong>{" "}
+                      {book.category}
+                    </p>
+
+                    <p>
+                      <strong>Copies:</strong>{" "}
+                      {book.available_copies}
+                    </p>
                   </div>
 
-                  <p>
-                    <strong>Author:</strong>{" "}
-                    {book.author}
-                  </p>
-
-                  <p>
-                    <strong>Category:</strong>{" "}
-                    {book.category}
-                  </p>
-
-                  <p>
-                    <strong>Copies:</strong>{" "}
-                    {book.available_copies}
-                  </p>
-
-                  {/* Book Actions */}
-                  {book.available_copies > 0 ? (
-                    <button
-                      className="book-action-btn"
-                      disabled={
-                        borrowing === book.book_id
-                      }
-                      onClick={() =>
-                        handleBorrow(book)
-                      }
-                    >
-                      {borrowing === book.book_id
-                        ? "Requesting..."
-                        : "Request to Borrow"}
-                    </button>
-                  ) : (
-                    <button
-                      className="book-action-btn reserve"
-                      onClick={() =>
-                        handleReserve(book)
-                      }
-                    >
-                      Reserve Book
-                    </button>
-                  )}
+                  <div className="member-book-actions">
+                    {book.available_copies > 0 ? (
+                      <button className="book-action-btn" disabled={borrowing === book.book_id} onClick={() => handleBorrow(book)}>
+                        {borrowing === book.book_id ? "Requesting..." : "Request to Borrow"}
+                      </button>
+                    ) : (
+                      <button className="book-action-btn reserve" onClick={() => handleReserve(book)}>Reserve Book</button>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
       </Card>
+      <ConfirmDialog
+        isOpen={Boolean(confirmation)}
+        onClose={() => borrowing === null && setConfirmation(null)}
+        onConfirm={confirmAction}
+        loading={Boolean(borrowing)}
+        title={confirmation?.type === "reserve" ? "Reserve book" : "Request to borrow"}
+        message={confirmation?.type === "reserve"
+          ? `Reserve "${confirmation?.book.title}" for your next visit?`
+          : `Submit a borrow request for "${confirmation?.book.title}"?`}
+        details={confirmation?.type === "reserve"
+          ? <p>This places the book in your reservation queue. It will not be issued automatically.</p>
+          : <p>This creates a pending request. The book is only borrowed after a librarian issues it.</p>}
+        confirmLabel={confirmation?.type === "reserve" ? "Confirm reservation" : "Submit request"}
+      />
     </section>
   );
 }

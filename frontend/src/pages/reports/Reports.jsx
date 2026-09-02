@@ -11,7 +11,6 @@ import Button from "../../components/ui/Button";
 import Modal from "../../components/ui/Modal";
 import Table from "../../components/ui/Table";
 import Loader from "../../components/ui/Loader";
-import PageHeader from "../../layouts/PageHeader";
 import reportService from "../../services/reportService";
 
 import "./Reports.css";
@@ -151,8 +150,8 @@ function getPreviewDimensions(
   rowCount,
   columnCount
 ) {
-  let width = "92vw";
-  let maxHeight = "84vh";
+  let width;
+  let maxHeight;
 
   if (columnCount >= 8) {
     width = "96vw";
@@ -222,11 +221,13 @@ function Reports() {
      EXPORT REPORT
   ==================================================== */
 
-  const exportReport = (key, type) =>
-    reportService.download(
-      `/reports/${key}/${type}`,
-      `${key}.${type === "excel" ? "xlsx" : "pdf"}`
-    );
+  const exportReport = async (key, type) => {
+    try {
+      await reportService.download(`/reports/${key}/${type}`, `${key}.${type === "excel" ? "xlsx" : "pdf"}`);
+    } catch (exportError) {
+      setError(exportError.message || "Couldn't generate this report.");
+    }
+  };
 
 
   /* ====================================================
@@ -324,13 +325,6 @@ function Reports() {
 
   return (
     <section className="resource-page">
-
-      <PageHeader
-        eyebrow="Analytics & exports"
-        title="Reports"
-        description="Create polished, shareable reports from live library records."
-      />
-
 
       <div className="report-grid">
 

@@ -1426,3 +1426,27 @@ html.dark-theme .password-alert--success {
     }
 
 }
+
+.member-profile-card { width: min(100%, 980px); margin: 0 auto; padding: var(--space-4); }
+.member-profile-card .profile-overview { gap: var(--space-5); }
+.member-profile-primary-grid, .member-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); width: min(100%, 980px); margin: 0 auto; }
+.member-profile-primary-grid > .card, .member-settings-grid > .card { width: 100%; margin: 0; }
+.member-profile-card { width: 100%; }
+.member-profile-card .profile-overview { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.member-profile-card .profile-identity { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
+.member-profile-card .profile-meta { min-width: 0; width: 100%; }
+.member-personal-card, .member-appearance-card, .member-security-card { padding: var(--space-4); }
+.member-security-card .security-divider { display: none; }
+.member-security-card .security-header { gap: var(--space-3); }
+.member-security-card .security-card-title { display: block; margin-bottom: .35rem; }
+.member-security-card .security-header h2 { font-size: 1.2rem; }
+.member-security-card .security-header p { margin-top: .3rem; font-size: .8rem; }
+.member-security-card .password-form-intro { margin-bottom: var(--space-3); }
+.member-security-card .password-form-intro p { margin-top: .25rem; font-size: .76rem; }
+.member-security-card .password-fields { gap: var(--space-3); }
+.member-security-card .password-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.member-security-card .password-fields > .profile-field:first-child { grid-column: 1 / -1; }
+.member-security-card .password-requirements { margin-top: var(--space-3); padding: var(--space-3); }
+.member-security-card .password-actions { margin-top: var(--space-3); padding-top: 0; border-top: 0; }
+@media (max-width: 700px) { .member-security-card .password-fields { grid-template-columns: 1fr; } .member-security-card .password-fields > .profile-field:first-child { grid-column: auto; } .member-security-card .password-submit-btn { width: 100%; } }
+@media (max-width: 760px) { .member-profile-primary-grid, .member-settings-grid { grid-template-columns: 1fr; width: 100%; } }

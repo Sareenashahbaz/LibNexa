@@ -1,0 +1,6 @@
+.searchable-select { position: relative; }
+.searchable-select__results { position: absolute; z-index: 5; width: 100%; max-height: 220px; overflow-y: auto; margin-top: 4px; padding: 4px; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+.searchable-select__option { display: block; width: 100%; padding: 10px 12px; text-align: left; color: var(--color-text); border-radius: var(--radius-sm); }
+.searchable-select__option:hover, .searchable-select__option:focus { background: var(--color-surface); color: var(--color-heading); }
+.searchable-select__status { display: block; padding: 10px 12px; color: var(--color-muted); font-size: var(--fs-sm); }
+.searchable-select__change { margin-top: 4px; color: var(--color-primary); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
