@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { FaEdit, FaPlus, FaSearch } from "react-icons/fa";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
@@ -95,18 +95,18 @@ function ResourcePage({
   const openEditModal = (row) => {
     const initial = {};
     fields.forEach((field) => {
-      initial[field.name] = row[field.name] ?? "";
+      initial[field.name] = field.type === "file" ? "" : row[field.name] ?? "";
     });
     setEditingRow(row);
     setForm(initial);
     setModalOpen(true);
   };
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     if (saving) return;
     setModalOpen(false);
     setEditingRow(null);
-  };
+  }, [saving]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -114,7 +114,10 @@ function ResourcePage({
       setSaving(true);
       const payload = { ...form };
       fields.filter((field) => field.type === "searchable").forEach((field) => {
-        payload[field.name] = form[field.name]?.[field.valueKey] || "";
+        const key = field.name || field.valueKey;
+        if (key) {
+          payload[key] = form[key]?.[field.valueKey] || "";
+        }
       });
       if (editingRow) {
         await update(getRowId(editingRow), payload);
@@ -126,7 +129,7 @@ function ResourcePage({
       setForm({});
       await refresh();
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to save the record.");
+      setError(err.response?.data?.message || err.message || "Unable to process the request.");
     } finally {
       setSaving(false);
     }
@@ -226,28 +229,50 @@ function ResourcePage({
           size={modalSize}
           title={editingRow ? `Edit ${title.slice(0, -1)}` : actionLabel || `Add ${title.slice(0, -1)}`}
         >
-          <form className="resource-page__form" onSubmit={submit}>
-            {fields.map((field) =>
-              field.type === "searchable" ? (
+          <form className={`resource-page__form ${modalSize === "compact" || modalSize === "small" ? "resource-page__form--single" : ""}`.trim()} onSubmit={submit}>
+            {fields.map((field, index) => {
+              const fieldKey = field.name || field.valueKey || `field-${index}`;
+              if (field.editOnly && !editingRow) return null;
+              if (field.type === "file") {
+                return (
+                  <div className="input-group" key={fieldKey}>
+                    {field.label && <label className="input-label" htmlFor={fieldKey}>{field.label}</label>}
+                    {form[fieldKey] instanceof File ? (
+                      <img className="resource-page__image-preview" src={URL.createObjectURL(form[fieldKey])} alt="Selected official member photo preview" />
+                    ) : field.preview && editingRow?.[field.preview] ? (
+                      <img className="resource-page__image-preview" src={field.getPreviewUrl(editingRow[field.preview])} alt="Current official member record" />
+                    ) : null}
+                    <input
+                      id={fieldKey}
+                      className="input-field"
+                      type="file"
+                      accept={field.accept || "image/jpeg,image/png,image/webp"}
+                      onChange={(event) => setForm((prev) => ({ ...prev, [fieldKey]: event.target.files?.[0] || null }))}
+                    />
+                    {form[fieldKey]?.name && <small>{form[fieldKey].name}</small>}
+                  </div>
+                );
+              }
+              return field.type === "searchable" ? (
                 <SearchableSelect
-                  key={field.name}
+                  key={fieldKey}
                   label={field.label}
-                  value={form[field.name]}
-                  onChange={(option) => setForm({ ...form, [field.name]: option })}
+                  value={form[fieldKey]}
+                  onChange={(option) => setForm((prev) => ({ ...prev, [fieldKey]: option }))}
                   search={field.search}
                   getOptionLabel={field.getOptionLabel}
                   placeholder={field.placeholder}
                   required={field.required}
                 />
               ) : field.type === "select" ? (
-                <div className="input-group" key={field.name}>
+                <div className="input-group" key={fieldKey}>
                   {field.label && <label className="input-label">{field.label}</label>}
                   <select
                     className="input-field"
                     required={field.required}
-                    value={form[field.name] || ""}
+                    value={form[fieldKey] || ""}
                     onChange={(event) =>
-                      setForm({ ...form, [field.name]: event.target.value })
+                      setForm((prev) => ({ ...prev, [fieldKey]: event.target.value }))
                     }
                   >
                     <option value="" disabled>
@@ -262,21 +287,21 @@ function ResourcePage({
                 </div>
               ) : (
                 <Input
-                  key={field.name}
+                  key={fieldKey}
                   {...field}
-                  value={form[field.name] || ""}
+                  value={form[fieldKey] || ""}
                   onChange={(event) =>
-                    setForm({ ...form, [field.name]: event.target.value })
+                    setForm((prev) => ({ ...prev, [fieldKey]: event.target.value }))
                   }
                 />
-              )
-            )}
+              );
+            })}
             <div className="resource-page__form-actions">
               <Button variant="outline" type="button" onClick={closeModal} disabled={saving}>
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? "Saving…" : editingRow ? "Update record" : "Save record"}
+                {saving ? "Processing…" : editingRow ? "Update record" : actionLabel || "Save record"}
               </Button>
             </div>
           </form>

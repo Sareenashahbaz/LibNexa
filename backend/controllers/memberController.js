@@ -1,4 +1,3 @@
-
 const Member = require('../models/memberModel');
 const { sendEmail } = require('../services/emailService');
 
@@ -72,8 +71,13 @@ const addMember = (req, res) => {
 
     const memberData = req.body;
 
+    const officialPhoto = req.file
+        ? `/uploads/profiles/${req.file.filename}`
+        : null;
+
     Member.addMember(
         memberData,
+        officialPhoto,
         (err, result) => {
 
             if (err) {
@@ -133,9 +137,14 @@ const updateMember = (req, res) => {
 
     const memberData = req.body;
 
+    const officialPhoto = req.file
+        ? `/uploads/profiles/${req.file.filename}`
+        : null;
+
     Member.updateMember(
         id,
         memberData,
+        officialPhoto,
         (err, result) => {
 
             if (err) {
@@ -218,6 +227,51 @@ const deactivateMember = (req, res) => {
         }
     );
 
+};
+
+// Validates the target before Multer writes a staff-managed official photo.
+const ensureMemberExists = (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'Invalid member ID' });
+    }
+
+    Member.memberExists(id, (err, results) => {
+        if (err) {
+            return res.status(500).json({ message: 'Error finding member' });
+        }
+        if (!results.length) {
+            return res.status(404).json({ message: 'Member not found' });
+        }
+        return next();
+    });
+};
+
+const activateMember = (req, res) => {
+    Member.activateMember(req.params.id, (err, result) => {
+        if (err) return res.status(500).json({ message: 'Error activating member' });
+        if (!result.affectedRows) return res.status(404).json({ message: 'Member not found' });
+        return res.status(200).json({ message: 'Member activated successfully' });
+    });
+};
+
+const emailMember = async (req, res) => {
+    const subject = String(req.body.subject || '').trim();
+    const message = String(req.body.message || '').trim();
+    if (!subject || !message) return res.status(400).json({ message: 'Subject and message are required.' });
+    if (subject.length > 200 || message.length > 10000) return res.status(400).json({ message: 'Subject or message is too long.' });
+
+    Member.getMemberById(req.params.id, async (err, members) => {
+        if (err) return res.status(500).json({ message: 'Unable to find member.' });
+        if (!members.length || !members[0].email) return res.status(404).json({ message: 'Member email address not found.' });
+        try {
+            const sent = await sendEmail(members[0].email, subject, message);
+            if (!sent) return res.status(502).json({ message: 'Unable to send email at this time.' });
+            return res.status(200).json({ message: 'Email sent successfully.' });
+        } catch (error) {
+            return res.status(502).json({ message: 'Unable to send email at this time.' });
+        }
+    });
 };
 
 
@@ -576,11 +630,13 @@ module.exports = {
     getMemberById,
     addMember,
     updateMember,
+    ensureMemberExists,
     deactivateMember,
+    activateMember,
+    emailMember,
     searchMembers,
     getMyProfile,
     updateMyProfile,
     uploadProfileImage
 
 };
-

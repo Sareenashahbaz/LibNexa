@@ -1129,7 +1129,9 @@
 }
 
 .public-about-hero-background {
-  opacity: 30;
+  inset: -4px;
+  opacity: 0.38;
+  filter: blur(2px);
 }
 
 .public-about-hero-background::after {

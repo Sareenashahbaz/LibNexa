@@ -1,28 +1,18 @@
 .modal-overlay {
   position: fixed;
-
   top: 0;
   left: 0;
-
   width: 100%;
   height: 100%;
-
   background: rgba(15, 23, 42, 0.55);
-
   backdrop-filter: blur(3px);
-
   display: flex;
-
   justify-content: center;
   align-items: center;
-
   z-index: 999;
-
   padding: 20px;
-
   box-sizing: border-box;
 }
-
 
 /* ======================================================
    BASE MODAL
@@ -30,76 +20,54 @@
 
 .modal {
   width: var(--modal-width, 500px);
-
   max-width: 100%;
-
   max-height: var(--modal-max-height, 88vh);
-
   display: flex;
-
   flex-direction: column;
-
   background: var(--color-card);
-
   border-radius: var(--radius-lg);
-
   box-shadow: var(--shadow-lg);
-
   overflow: hidden;
-
   animation: modalFade 0.25s ease;
-
   box-sizing: border-box;
 }
-
 
 /* ======================================================
    MODAL SIZES
 ====================================================== */
 
-/*
-   Existing/default modal size.
-*/
+.modal--small {
+  width: var(--modal-width, 400px);
+}
+
+.modal--compact {
+  width: var(--modal-width, 460px);
+}
+
+.modal--medium {
+  width: var(--modal-width, 650px);
+}
 
 .modal--default {
   width: var(--modal-width, 500px);
 }
 
-
-/*
-   Large modal.
-
-   Used by report previews and can safely be reused
-   elsewhere later if required.
-*/
-
 .modal--large {
   width: var(--modal-width, 92vw);
-
   max-width: 1600px;
-
   max-height: var(--modal-max-height, 90vh);
 }
-
-
-/*
-   Extra-wide modal.
-
-   Useful for reports with many columns.
-*/
 
 .modal--wide {
   width: var(--modal-width, 95vw);
-
   max-width: 1800px;
-
   max-height: var(--modal-max-height, 90vh);
 }
-
 
 /* ======================================================
    MODAL HEADER
 ====================================================== */
+
 
 .modal-header {
   display: flex;
@@ -353,4 +321,34 @@
       scale(1);
   }
 }
-.confirm-dialog { display: grid; gap: var(--space-4); }.confirm-dialog__details { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-background); color: var(--color-text); font-size: var(--fs-sm); }.confirm-dialog__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-3); }
+.confirm-dialog-modal .modal-body {
+  overflow-y: visible;
+}
+
+.confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.confirm-dialog__message {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.confirm-dialog__details {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+}

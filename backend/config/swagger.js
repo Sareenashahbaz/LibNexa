@@ -74,12 +74,8 @@ const options = {
         description: "Global circulation policies, fine rates, maintenance mode, and personal alert preferences",
       },
       {
-        name: "Notifications",
-        description: "Role-tailored alerts for due dates, overdue items, pending reservations, and unpaid fines",
-      },
-      {
-        name: "Contact Inquiries",
-        description: "Public inquiry submissions, member questions, librarian assignment, and resolution emails",
+        name: "Extension Requests",
+        description: "Loan extension requests, librarian approvals, and rejection workflows",
       },
     ],
     components: {
@@ -314,8 +310,43 @@ const options = {
             },
             status: {
               type: "string",
-              enum: ["Issued", "Returned", "Overdue"],
+              enum: ["Issued", "Returned", "Overdue", "Requested", "Return Requested"],
               example: "Issued",
+            },
+          },
+        },
+        ExtensionRequest: {
+          type: "object",
+          properties: {
+            request_id: {
+              type: "integer",
+              example: 1,
+            },
+            transaction_id: {
+              type: "integer",
+              example: 10,
+            },
+            member_id: {
+              type: "integer",
+              example: 2,
+            },
+            requested_days: {
+              type: "integer",
+              example: 7,
+            },
+            reason: {
+              type: "string",
+              example: "Need extra time for exam preparation",
+            },
+            status: {
+              type: "string",
+              enum: ["Pending", "Approved", "Rejected"],
+              example: "Pending",
+            },
+            created_at: {
+              type: "string",
+              format: "date-time",
+              example: "2026-08-28T10:00:00.000Z",
             },
           },
         },
@@ -620,7 +651,7 @@ const options = {
     },
   },
   apis: [
-    path.join(__dirname, "../routes/*.js"),
+    path.join(__dirname, "../routes/*.js").replace(/\\/g, "/"),
   ],
 };
 

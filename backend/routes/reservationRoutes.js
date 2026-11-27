@@ -454,4 +454,12 @@ router.put(
     reservationController.cancelReservation
 );
 
+router.post(
+    '/:id/issue',
+    verifyToken,
+    authorizeRoles('Admin', 'Librarian'),
+    loadCirculationSettings,
+    reservationController.issueReservation
+);
+
 module.exports = router;

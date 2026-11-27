@@ -4,6 +4,7 @@ import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 
 import memberPortalService from "../../services/memberPortalService";
+import { formatDateTime } from "../../utils/dateUtils";
 
 import "./MemberPayments.css";
 
@@ -274,12 +275,9 @@ function MemberPayments() {
 
                                             <strong>
 
-                                                {payment.payment_date
-                                                    ? new Date(
-                                                        payment.payment_date
-                                                    ).toLocaleDateString()
-                                                    : "—"
-                                                }
+                                                {formatDateTime(
+                                                    payment.payment_date
+                                                )}
 
                                             </strong>
 

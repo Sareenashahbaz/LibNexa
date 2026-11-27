@@ -208,6 +208,7 @@ function Register() {
                 placeholder="Optional"
                 value={form.address}
                 onChange={change}
+                className="register-field--full"
               />
 
               {/* Password */}

@@ -17,6 +17,7 @@ import {
   getInquiryById,
   updateInquiry,
 } from "../../services/contactInquiryService";
+import { formatDateTime } from "../../utils/dateUtils";
 
 import "./LibrarianInquiries.css";
 
@@ -474,36 +475,6 @@ function LibrarianInquiries() {
     <div className="librarian-inquiries-page">
 
       {/* ==========================================
-          PAGE HEADER
-      =========================================== */}
-
-      <div className="librarian-inquiries-header">
-
-        <div className="librarian-inquiries-title-row">
-
-          <div className="librarian-inquiries-title-icon">
-            <FaEnvelope />
-          </div>
-
-          <div>
-
-            <h1>
-              Assigned Inquiries
-            </h1>
-
-            <p>
-              Review and respond to inquiries
-              assigned to you.
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
-
-      {/* ==========================================
           ALERTS
       =========================================== */}
 
@@ -887,15 +858,8 @@ function LibrarianInquiries() {
 
                         <span className="librarian-inquiry-date">
 
-                          {new Date(
+                          {formatDateTime(
                             inquiry.created_at
-                          ).toLocaleDateString(
-                            undefined,
-                            {
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                            }
                           )}
 
                         </span>
@@ -1247,9 +1211,9 @@ function LibrarianInquiries() {
                         </span>
 
                         <strong>
-                          {new Date(
+                          {formatDateTime(
                             selectedInquiry.created_at
-                          ).toLocaleString()}
+                          )}
                         </strong>
 
                       </div>
@@ -1262,9 +1226,9 @@ function LibrarianInquiries() {
                         </span>
 
                         <strong>
-                          {new Date(
+                          {formatDateTime(
                             selectedInquiry.updated_at
-                          ).toLocaleString()}
+                          )}
                         </strong>
 
                       </div>
@@ -1278,9 +1242,9 @@ function LibrarianInquiries() {
 
                         <strong>
                           {selectedInquiry.responded_at
-                            ? new Date(
+                            ? formatDateTime(
                                 selectedInquiry.responded_at
-                              ).toLocaleString()
+                              )
                             : "Not yet responded"}
                         </strong>
 

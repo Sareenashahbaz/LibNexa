@@ -4,6 +4,7 @@ import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import Modal from "../../components/ui/Modal";
 import { useFeedback } from "../../context/FeedbackContext";
 import memberPortalService from "../../services/memberPortalService";
+import { formatDate } from "../../utils/dateUtils";
 import "./MemberBorrowed.css";
 
 function MemberBorrowed() {
@@ -11,6 +12,7 @@ function MemberBorrowed() {
   const [loading, setLoading] = useState(true);
   const [extensionDates, setExtensionDates] = useState({});
   const [extensionBook, setExtensionBook] = useState(null);
+  const [returnBookObj, setReturnBookObj] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [validationMessage, setValidationMessage] = useState("");
   const { notify } = useFeedback();
@@ -72,6 +74,12 @@ function MemberBorrowed() {
         type: "overdue",
       };
     }
+    if (!book.due_date) {
+      return {
+        text: "Pending",
+        type: "active",
+      };
+    }
     const today = new Date();
     const due = new Date(book.due_date);
 
@@ -114,7 +122,7 @@ function MemberBorrowed() {
 
   const dueSoonBooks = borrowedBooks.filter(
     (book) => {
-      if (book.return_date != null) {
+      if (book.return_date != null || !book.due_date) {
         return false;
       }
 
@@ -142,19 +150,29 @@ function MemberBorrowed() {
     try {
       await memberPortalService.requestExtension(book.transaction_id, { requested_due_date });
       notify("Extension request submitted for staff review.");
-      setFeedback({ type: "success", message: "Extension request submitted successfully." });
       setExtensionBook(null);
       const data = await memberPortalService.getBorrowedBooks();
       setBorrowedBooks(Array.isArray(data) ? data : []);
     } catch (error) {
       notify(error.response?.data?.message || "Unable to request an extension.", "error");
-      setFeedback({ type: "error", message: error.response?.data?.message || "Unable to request an extension." });
+    }
+  };
+
+  const confirmReturn = async () => {
+    if (!returnBookObj) return;
+    try {
+      await memberPortalService.requestReturn(returnBookObj.transaction_id);
+      notify("Return request submitted. Please wait for Admin or Librarian confirmation.");
+      setReturnBookObj(null);
+      const data = await memberPortalService.getBorrowedBooks();
+      setBorrowedBooks(Array.isArray(data) ? data : []);
+    } catch (error) {
+      notify(error.response?.data?.message || "Unable to request a return.", "error");
     }
   };
 
   return (
     <section className="resource-page">
-      {feedback && <div className={`member-page-feedback member-page-feedback--${feedback.type}`} role="alert">{feedback.message}<button type="button" aria-label="Dismiss message" onClick={() => setFeedback(null)}>×</button></div>}
       {/* Summary */}
       <div className="borrow-summary">
         <div className="summary-card">
@@ -232,9 +250,7 @@ function MemberBorrowed() {
                       <small>Borrowed On</small>
 
                       <p>
-                        {new Date(
-                          book.issue_date
-                        ).toLocaleDateString()}
+                        {formatDate(book.issue_date || book.requested_at)}
                       </p>
                     </div>
 
@@ -242,9 +258,7 @@ function MemberBorrowed() {
                       <small>Due Date</small>
 
                       <p>
-                        {new Date(
-                          book.due_date
-                        ).toLocaleDateString()}
+                        {formatDate(book.due_date)}
                       </p>
                     </div>
                   </div>
@@ -269,6 +283,13 @@ function MemberBorrowed() {
                       <button className="book-action-btn" onClick={() => requestExtension(book)}>Request Extension</button>
                     </div>
                   )}
+                  {book.return_request_status === "Pending" ? (
+                    <div className="borrow-info"><span className="due-badge overdue">Pending Return Request</span></div>
+                  ) : (
+                    <div className="borrow-info">
+                      <button className="book-action-btn" onClick={() => setReturnBookObj(book)}>Return Book</button>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -281,10 +302,19 @@ function MemberBorrowed() {
         onConfirm={confirmExtension}
         title="Request extension"
         message={`Request a new due date for "${extensionBook?.title}"?`}
-        details={<p>Current due date: {extensionBook?.due_date ? new Date(extensionBook.due_date).toLocaleDateString() : "—"}. Requested date: {extensionBook && extensionDates[extensionBook.transaction_id] ? new Date(extensionDates[extensionBook.transaction_id]).toLocaleDateString() : "—"}.</p>}
+        details={<p>Current due date: {formatDate(extensionBook?.due_date)}. Requested date: {formatDate(extensionDates[extensionBook?.transaction_id])}.</p>}
         confirmLabel="Submit request"
       />
-      <Modal isOpen={Boolean(validationMessage)} onClose={() => setValidationMessage("")} title="Extension Request">
+      <ConfirmDialog
+        isOpen={Boolean(returnBookObj)}
+        onClose={() => setReturnBookObj(null)}
+        onConfirm={confirmReturn}
+        title="Request return"
+        message={`Request to return "${returnBookObj?.title}"?`}
+        details={<p>Your book will remain active until a librarian confirms the return.</p>}
+        confirmLabel="Request return"
+      />
+      <Modal isOpen={Boolean(validationMessage)} onClose={() => setValidationMessage("")} title="Validation">
         <p>{validationMessage}</p>
         <div className="borrow-info"><button className="book-action-btn" onClick={() => setValidationMessage("")}>OK</button></div>
       </Modal>

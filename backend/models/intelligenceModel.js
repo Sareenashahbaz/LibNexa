@@ -35,16 +35,18 @@ const getAcquisitionSuggestions = (callback) => {
             b.book_id,
             b.title,
             b.category,
-            b.available_copies,
+            COALESCE(b.total_copies, 1) AS total_copies,
+            COALESCE(b.available_copies, 0) AS available_copies,
             COUNT(bt.transaction_id) AS borrow_count
         FROM books b
         LEFT JOIN transactions bt
-            ON b.book_id = bt.book_id
+            ON b.book_id = bt.book_id AND bt.status IN ('Issued', 'Returned', 'Overdue')
         WHERE b.status = 'Active'
         GROUP BY
             b.book_id,
             b.title,
             b.category,
+            b.total_copies,
             b.available_copies
         HAVING SUM(CASE WHEN bt.status IN ('Issued', 'Returned', 'Overdue') THEN 1 ELSE 0 END) >= 2
         ORDER BY borrow_count DESC
@@ -59,12 +61,14 @@ const getAcquisitionSuggestions = (callback) => {
  * 3. ACQUISITION INTELLIGENCE
  *
  * Each book gets:
- * - borrow count
+ * - total copies
  * - available copies
+ * - total historical borrow count
+ * - recent 90-day borrow count
  * - pending reservations
+ * - active loans count
  *
- * Subqueries are used so transactions and reservations
- * cannot multiply each other's rows.
+ * Subqueries ensure no duplicate multiplication.
  * =========================================================
  */
 
@@ -74,13 +78,15 @@ const getAcquisitionData = (callback) => {
             b.book_id,
             b.title,
             b.category,
-            b.available_copies,
+            COALESCE(b.total_copies, 1) AS total_copies,
+            COALESCE(b.available_copies, 0) AS available_copies,
 
             COALESCE(
                 (
                     SELECT COUNT(*)
                     FROM transactions bt
-                    WHERE bt.book_id = b.book_id AND bt.status IN ('Issued', 'Returned', 'Overdue')
+                    WHERE bt.book_id = b.book_id 
+                      AND bt.status IN ('Issued', 'Returned', 'Overdue')
                 ),
                 0
             ) AS borrow_count,
@@ -88,17 +94,37 @@ const getAcquisitionData = (callback) => {
             COALESCE(
                 (
                     SELECT COUNT(*)
-                    FROM reservations r
-                    WHERE r.book_id = b.book_id
-                    AND r.status = 'Pending'
+                    FROM transactions bt
+                    WHERE bt.book_id = b.book_id 
+                      AND bt.status IN ('Issued', 'Returned', 'Overdue')
+                      AND bt.issue_date >= DATE_SUB(NOW(), INTERVAL 90 DAY)
                 ),
                 0
-            ) AS pending_reservations
+            ) AS recent_borrow_count,
+
+            COALESCE(
+                (
+                    SELECT COUNT(*)
+                    FROM reservations r
+                    WHERE r.book_id = b.book_id
+                      AND r.status = 'Pending'
+                ),
+                0
+            ) AS pending_reservations,
+
+            COALESCE(
+                (
+                    SELECT COUNT(*)
+                    FROM transactions bt
+                    WHERE bt.book_id = b.book_id
+                      AND bt.status IN ('Issued', 'Overdue')
+                      AND bt.return_date IS NULL
+                ),
+                0
+            ) AS active_loans
 
         FROM books b
-
         WHERE b.status = 'Active'
-
         ORDER BY borrow_count DESC
     `;
 
@@ -111,10 +137,10 @@ const getAcquisitionData = (callback) => {
  * 4. MEMBER RISK DATA
  *
  * Calculates:
- * - number of fines
- * - total fine amount
- *
- * Members without fines are also returned.
+ * - count of UNPAID fines
+ * - total UNPAID fine amount
+ * - count of active OVERDUE loans
+ * - count of active loans
  * =========================================================
  */
 
@@ -146,11 +172,50 @@ const getMemberRiskData = (callback) => {
                       AND f.paid_status = 'Unpaid'
                 ),
                 0
-            ) AS total_fines
+            ) AS total_fines,
+
+            COALESCE(
+                (
+                    SELECT COUNT(*)
+                    FROM transactions bt
+                    WHERE bt.member_id = m.member_id
+                      AND bt.status IN ('Issued', 'Overdue')
+                      AND bt.return_date IS NULL
+                      AND bt.due_date < CURDATE()
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM transactions ret
+                          WHERE ret.member_id = bt.member_id
+                            AND ret.book_id = bt.book_id
+                            AND ret.issue_date = bt.issue_date
+                            AND ret.status = 'Returned'
+                      )
+                ),
+                0
+            ) AS overdue_count,
+
+            COALESCE(
+                (
+                    SELECT COUNT(*)
+                    FROM transactions bt
+                    WHERE bt.member_id = m.member_id
+                      AND bt.status IN ('Issued', 'Overdue')
+                      AND bt.return_date IS NULL
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM transactions ret
+                          WHERE ret.member_id = bt.member_id
+                            AND ret.book_id = bt.book_id
+                            AND ret.issue_date = bt.issue_date
+                            AND ret.status = 'Returned'
+                      )
+                ),
+                0
+            ) AS active_loan_count
 
         FROM members m
-
-        ORDER BY total_fines DESC
+        WHERE m.status = 'Active'
+        ORDER BY total_fines DESC, overdue_count DESC
     `;
 
     db.query(sql, callback);
@@ -161,14 +226,31 @@ const getMemberRiskData = (callback) => {
  * =========================================================
  * 5. LIBRARY HEALTH DATA
  *
- * Returns the raw operational metrics required by the
- * Intelligence Controller.
+ * Returns aggregate operational metrics for health scoring.
  * =========================================================
  */
 
 const getHealthScoreData = (callback) => {
     const sql = `
         SELECT
+            (
+                SELECT COUNT(*)
+                FROM books
+                WHERE status = 'Active'
+            ) AS total_active_books,
+
+            (
+                SELECT COALESCE(SUM(total_copies), 0)
+                FROM books
+                WHERE status = 'Active'
+            ) AS total_inventory_copies,
+
+            (
+                SELECT COUNT(*)
+                FROM books
+                WHERE available_copies = 0
+                  AND status = 'Active'
+            ) AS out_of_stock_books,
 
             (
                 SELECT COUNT(*)
@@ -183,20 +265,31 @@ const getHealthScoreData = (callback) => {
             ) AS unpaid_fines_count,
 
             (
-                SELECT COALESCE(
-                    SUM(fine_amount),
-                    0
-                )
+                SELECT COALESCE(SUM(fine_amount), 0)
                 FROM fines
                 WHERE paid_status = 'Unpaid'
             ) AS unpaid_fines_amount,
 
             (
                 SELECT COUNT(*)
-                FROM books
-                WHERE available_copies = 0
-                AND status = 'Active'
-            ) AS out_of_stock_books
+                FROM transactions
+                WHERE status IN ('Issued', 'Overdue')
+                  AND return_date IS NULL
+            ) AS total_active_loans,
+
+            (
+                SELECT COUNT(*)
+                FROM transactions
+                WHERE status IN ('Issued', 'Overdue')
+                  AND return_date IS NULL
+                  AND due_date < NOW()
+            ) AS total_overdue_loans,
+
+            (
+                SELECT COUNT(*)
+                FROM members
+                WHERE status = 'Active'
+            ) AS total_active_members
     `;
 
     db.query(sql, callback);

@@ -31,12 +31,50 @@ function SearchableSelect({ label, value, onChange, search, getOptionLabel, plac
 
   return (
     <div className="searchable-select">
-      <Input label={label} value={value ? getOptionLabel(value) : query} onChange={(event) => { setQuery(event.target.value); onChange(null); }} placeholder={value ? "Change selection" : placeholder} required={required && !value} />
+      <Input
+        label={label}
+        value={value ? getOptionLabel(value) : query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          if (value) onChange(null);
+        }}
+        placeholder={value ? "Change selection" : placeholder}
+        required={required && !value}
+      />
       {value ? (
-        <button className="searchable-select__change" type="button" onClick={() => { onChange(null); setQuery(""); }}>Change selection</button>
+        <button
+          className="searchable-select__change"
+          type="button"
+          onClick={() => {
+            onChange(null);
+            setQuery("");
+          }}
+        >
+          Change selection
+        </button>
       ) : query.trim() ? (
         <div className="searchable-select__results" role="listbox">
-          {loading ? <span className="searchable-select__status">Searching...</span> : options.length ? options.map((option) => <button className="searchable-select__option" type="button" key={option.member_id || option.book_id} onClick={() => { onChange(option); setQuery(""); setOptions([]); }} role="option">{getOptionLabel(option)}</button>) : <span className="searchable-select__status">No matches found.</span>}
+          {loading ? (
+            <span className="searchable-select__status">Searching...</span>
+          ) : options.length ? (
+            options.map((option, index) => (
+              <button
+                className="searchable-select__option"
+                type="button"
+                key={option.member_id ?? option.book_id ?? option.id ?? index}
+                onClick={() => {
+                  onChange(option);
+                  setQuery("");
+                  setOptions([]);
+                }}
+                role="option"
+              >
+                {getOptionLabel(option)}
+              </button>
+            ))
+          ) : (
+            <span className="searchable-select__status">No matches found.</span>
+          )}
         </div>
       ) : null}
     </div>

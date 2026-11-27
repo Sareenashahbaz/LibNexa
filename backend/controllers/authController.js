@@ -123,6 +123,18 @@ const login = (req, res) => {
                 });
             }
 
+            if (user.role === 'Member') {
+                return Auth.getMemberByUserId(user.user_id, (memberError, members) => {
+                    if (memberError) return res.status(500).json({ message: 'Unable to verify membership status.' });
+                    if (!members.length || members[0].status !== 'Active') return res.status(403).json({ message: 'Your membership is inactive. Please contact the library.' });
+                    return sendLoginResponse();
+                });
+            }
+
+            return sendLoginResponse();
+
+            function sendLoginResponse() {
+
            const token = jwt.sign(
     {
         user_id: user.user_id,
@@ -144,6 +156,7 @@ res.status(200).json({
         role: user.role
     }
 });
+            }
         });
     });
 };

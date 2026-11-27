@@ -27,8 +27,27 @@ const getBookById = (req, res) => {
     });
 };
 const addBook = (req, res) => {
+    const totalCopies = Number(req.body.total_copies);
+    if (!Number.isInteger(totalCopies) || totalCopies < 1) {
+        return res.status(400).json({ message: "Total copies must be at least 1." });
+    }
+
+    let availableCopies = totalCopies;
+    if (req.body.available_copies !== undefined && req.body.available_copies !== null && req.body.available_copies !== "") {
+        const parsedAvailable = Number(req.body.available_copies);
+        if (!Number.isInteger(parsedAvailable) || parsedAvailable < 0) {
+            return res.status(400).json({ message: "Available copies cannot be negative." });
+        }
+        if (parsedAvailable > totalCopies) {
+            return res.status(400).json({ message: "Available copies cannot be greater than total copies." });
+        }
+        availableCopies = parsedAvailable;
+    }
+
     const bookData = {
         ...req.body,
+        total_copies: totalCopies,
+        available_copies: availableCopies,
         cover_image: req.file
             ? `/uploads/books/${req.file.filename}`
             : null
@@ -52,31 +71,73 @@ const addBook = (req, res) => {
 const updateBook = (req, res) => {
     const id = req.params.id;
 
-    const bookData = {
-        ...req.body
-    };
-
-    if (req.file) {
-        bookData.cover_image = `/uploads/books/${req.file.filename}`;
-    }
-
-    Book.updateBook(id, bookData, (err, result) => {
+    Book.getBookById(id, (err, existingBooks) => {
         if (err) {
             return res.status(500).json({
-                message: "Error updating book",
+                message: "Database error",
                 error: err
             });
         }
 
-        if (result.affectedRows === 0) {
+        if (!existingBooks.length) {
             return res.status(404).json({
                 message: "Book not found"
             });
         }
 
-        res.status(200).json({
-            message: "Book updated successfully",
-            cover_image: bookData.cover_image || null
+        const existing = existingBooks[0];
+        const totalCopies = req.body.total_copies !== undefined
+            ? Number(req.body.total_copies)
+            : existing.total_copies;
+
+        if (!Number.isInteger(totalCopies) || totalCopies < 1) {
+            return res.status(400).json({ message: "Total copies must be at least 1." });
+        }
+
+        let availableCopies = null;
+        if (req.body.available_copies !== undefined && req.body.available_copies !== null && req.body.available_copies !== "") {
+            const parsedAvailable = Number(req.body.available_copies);
+            if (!Number.isInteger(parsedAvailable) || parsedAvailable < 0) {
+                return res.status(400).json({ message: "Available copies cannot be negative." });
+            }
+            if (parsedAvailable > totalCopies) {
+                return res.status(400).json({ message: "Available copies cannot be greater than total copies." });
+            }
+            availableCopies = parsedAvailable;
+        } else {
+            if (existing.available_copies > totalCopies) {
+                return res.status(400).json({ message: "Total copies cannot be less than current available copies." });
+            }
+        }
+
+        const bookData = {
+            ...req.body,
+            total_copies: totalCopies,
+            available_copies: availableCopies
+        };
+
+        if (req.file) {
+            bookData.cover_image = `/uploads/books/${req.file.filename}`;
+        }
+
+        Book.updateBook(id, bookData, (updateErr, result) => {
+            if (updateErr) {
+                return res.status(500).json({
+                    message: "Error updating book",
+                    error: updateErr
+                });
+            }
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Book not found"
+                });
+            }
+
+            res.status(200).json({
+                message: "Book updated successfully",
+                cover_image: bookData.cover_image || null
+            });
         });
     });
 };

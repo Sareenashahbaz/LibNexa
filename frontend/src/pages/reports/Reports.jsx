@@ -12,6 +12,7 @@ import Modal from "../../components/ui/Modal";
 import Table from "../../components/ui/Table";
 import Loader from "../../components/ui/Loader";
 import reportService from "../../services/reportService";
+import { formatDate, formatDateTime } from "../../utils/dateUtils";
 
 import "./Reports.css";
 
@@ -113,32 +114,19 @@ const isDateValue = (value) => {
 
 
 /*
- * Format a date value for the Reports preview.
- *
- * Only the date is displayed.
- * Time/timestamp information is removed.
+ * Format a date value for the Reports preview using standard central formatters.
  */
 const formatReportDate = (value) => {
   if (!isDateValue(value)) {
     return value;
   }
 
-  const date = value instanceof Date
-    ? value
-    : new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
+  const str = typeof value === "string" ? value.trim() : "";
+  if (str && /^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return formatDate(value);
   }
 
-  return date.toLocaleDateString(
-    "en-GB",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }
-  );
+  return formatDateTime(value);
 };
 
 

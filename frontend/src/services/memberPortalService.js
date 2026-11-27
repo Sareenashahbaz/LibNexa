@@ -91,6 +91,11 @@ const memberPortalService = {
     return response.data;
   },
 
+  requestReturn: async (transactionId) => {
+    const response = await api.put(`/transactions/${transactionId}/request-return`);
+    return response.data;
+  },
+
   reserveBook: async (data) => {
     const response = await api.post(
       "/reservations",

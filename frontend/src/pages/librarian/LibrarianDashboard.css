@@ -115,9 +115,9 @@
   display: grid;
 
   grid-template-columns:
-    repeat(4, minmax(0, 1fr));
+    repeat(6, minmax(0, 1fr));
 
-  gap: 20px;
+  gap: 12px;
 }
 
 
@@ -129,9 +129,9 @@
   display: flex;
   align-items: center;
 
-  gap: 14px;
+  gap: 10px;
 
-  padding: 20px;
+  padding: 14px;
 
   background: var(--color-surface);
 
@@ -139,7 +139,7 @@
     1px solid
     var(--color-border);
 
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 
   transition:
     transform 0.2s ease,

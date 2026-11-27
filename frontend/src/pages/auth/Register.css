@@ -57,9 +57,11 @@
   flex: 1;
 
   display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
 
-  padding: 40px 0 60px;
+  padding: 24px 0 32px;
 }
 
 
@@ -68,7 +70,8 @@
 ======================================== */
 
 .register-container {
-  width: min(100%, 500px);
+  width: 100%;
+  max-width: 680px;
 
   margin: 0 auto;
 
@@ -89,11 +92,11 @@
 
   gap: 8px;
 
-  min-height: 40px;
+  min-height: 36px;
 
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 
-  padding: 0 15px;
+  padding: 0 14px;
 
   border: 1px solid #123c69;
   border-radius: 7px;
@@ -108,6 +111,7 @@
   text-decoration: none;
 
   transition:
+    background-color 0.2s ease,
     color 0.2s ease,
     transform 0.2s ease;
 }
@@ -133,12 +137,11 @@
 
 .register-card {
   width: 100%;
-
-  max-width: 460px;
+  max-width: 100%;
 
   margin: 0 auto;
 
-  padding: 40px;
+  padding: 28px 32px;
 
   box-sizing: border-box;
 
@@ -166,12 +169,12 @@
 
   gap: 9px;
 
-  margin-bottom: 26px;
+  margin-bottom: 12px;
 }
 
 .register-brand__logo {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
 
   object-fit: contain;
 }
@@ -179,10 +182,10 @@
 .register-brand__name {
   color: #123c69;
 
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 
-  letter-spacing: 1.8px;
+  letter-spacing: 1.6px;
 }
 
 
@@ -191,7 +194,7 @@
 ======================================== */
 
 .register-header {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 
   text-align: center;
 }
@@ -199,27 +202,27 @@
 .register-eyebrow {
   display: inline-block;
 
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 
   color: #486581;
 
   font-size: 11px;
   font-weight: 700;
 
-  letter-spacing: 1.7px;
+  letter-spacing: 1.5px;
 }
 
 .register-title {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
 
   color: #102a43;
 
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 800;
 
-  line-height: 1.15;
+  line-height: 1.2;
 
-  letter-spacing: -1px;
+  letter-spacing: -0.5px;
 }
 
 .register-subtitle {
@@ -227,9 +230,9 @@
 
   color: #627d98;
 
-  font-size: 14px;
+  font-size: 13.5px;
 
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 
@@ -238,15 +241,15 @@
 ======================================== */
 
 .register-message {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 
-  padding: 12px 14px;
+  padding: 10px 14px;
 
   border-radius: 8px;
 
   font-size: 13px;
 
-  line-height: 1.5;
+  line-height: 1.4;
 
   text-align: center;
 }
@@ -261,15 +264,47 @@
 
 
 /* ========================================
-   FORM
+   FORM GRID (2 COLUMNS ON DESKTOP)
 ======================================== */
 
 .register-form {
-  display: flex;
+  display: grid;
 
-  flex-direction: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  gap: 17px;
+  column-gap: 18px;
+  row-gap: 14px;
+
+  align-items: start;
+}
+
+.register-field--full {
+  grid-column: 1 / -1;
+}
+
+.register-form .input-group {
+  gap: 6px;
+}
+
+.register-form .input-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.register-form .input-field {
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.register-form .input-wrapper .input-icon + .input-field {
+  padding-left: 38px;
+}
+
+.register-form .input-icon {
+  left: 12px;
+  font-size: 13px;
 }
 
 
@@ -279,16 +314,21 @@
 
 .register-password-wrapper {
   position: relative;
+  width: 100%;
+}
+
+.register-password-wrapper .input-field {
+  padding-right: 38px;
 }
 
 .register-toggle-password {
   position: absolute;
 
-  right: 13px;
-  top: 39px;
+  right: 10px;
+  top: 27px;
 
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 
   display: flex;
   align-items: center;
@@ -325,11 +365,13 @@
 ======================================== */
 
 .register-form button[type="submit"] {
+  grid-column: 1 / -1;
+
   width: 100%;
 
-  min-height: 46px;
+  min-height: 42px;
 
-  margin-top: 4px;
+  margin-top: 6px;
 
   border-radius: 8px;
 
@@ -370,9 +412,9 @@
 ======================================== */
 
 .register-footer {
-  margin-top: 26px;
+  margin-top: 18px;
 
-  padding-top: 22px;
+  padding-top: 14px;
 
   border-top: 1px solid #e8edf3;
 
@@ -386,7 +428,7 @@
 
   font-size: 13px;
 
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .register-footer a {
@@ -409,13 +451,13 @@
 
 
 /* ========================================
-   TABLET
+   TABLET & MOBILE BREAKPOINT
 ======================================== */
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
 
   .register-page__main {
-    padding: 28px 0 45px;
+    padding: 20px 0 36px;
   }
 
   .register-container {
@@ -423,17 +465,22 @@
   }
 
   .register-card {
-    padding: 32px 24px;
+    padding: 24px 20px;
 
     border-radius: 14px;
   }
 
   .register-brand {
-    margin-bottom: 24px;
+    margin-bottom: 10px;
   }
 
   .register-title {
-    font-size: 28px;
+    font-size: 22px;
+  }
+
+  .register-form {
+    grid-template-columns: 1fr;
+    row-gap: 13px;
   }
 }
 
@@ -445,7 +492,7 @@
 @media (max-width: 400px) {
 
   .register-page__main {
-    padding-top: 20px;
+    padding-top: 16px;
   }
 
   .register-container {
@@ -453,18 +500,18 @@
   }
 
   .register-card {
-    padding: 28px 20px;
+    padding: 22px 16px;
   }
 
   .register-title {
-    font-size: 25px;
+    font-size: 20px;
   }
 
   .register-subtitle {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .register-back-home {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
 }

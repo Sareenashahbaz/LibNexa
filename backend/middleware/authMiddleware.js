@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const db = require('../config/db');
 
 const verifyToken = (req, res, next) => {
 
@@ -24,8 +25,19 @@ const verifyToken = (req, res, next) => {
             process.env.JWT_SECRET
         );
 
-        req.user = decoded;
-        next();
+        if (decoded.role !== 'Member') {
+            req.user = decoded;
+            return next();
+        }
+
+        db.query('SELECT status FROM members WHERE user_id = ?', [decoded.user_id], (dbError, members) => {
+            if (dbError) return res.status(500).json({ message: 'Unable to verify membership status.' });
+            if (!members.length || members[0].status !== 'Active') {
+                return res.status(403).json({ message: 'Your membership is inactive. Please contact the library.' });
+            }
+            req.user = decoded;
+            return next();
+        });
 
     } catch (error) {
 

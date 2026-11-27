@@ -11,9 +11,11 @@ import { useNavigate } from "react-router-dom";
 import Card from "../../components/ui/Card";
 import Loader from "../../components/ui/Loader";
 import StatCard from "../../components/ui/StatCard";
+import Button from "../../components/ui/Button";
 import memberPortalService from "../../services/memberPortalService";
 import EmptyState from "../../components/ui/EmptyState";
 
+import { formatDate, formatDateTime } from "../../utils/dateUtils";
 import "./MemberDashboard.css";
 
 
@@ -399,14 +401,14 @@ function MemberDashboard() {
           <h2>Recent Borrowed Books</h2>
           {data.borrowed.length > 0 ? (
             <div className="dashboard-book-list">
-              {data.borrowed.slice(0, 5).map((book) => (
+              {data.borrowed.slice(0, 3).map((book) => (
                 <div className="dashboard-list-item dashboard-book-card" key={book.transaction_id}>
                   <BookCover coverImage={book.cover_image} title={book.title} />
                   <div className="dashboard-book-content">
                     <strong>{book.title}</strong>
                     {book.author && <p>By {book.author}</p>}
                     {book.category && <p>{book.category}</p>}
-                    <p>Due Date: {new Date(book.due_date).toLocaleDateString()}</p>
+                    <p>Due Date: {formatDate(book.due_date)}</p>
                     <span>{book.status}</span>
                   </div>
                 </div>
@@ -419,12 +421,12 @@ function MemberDashboard() {
           <h2>Recent Reservations</h2>
           {data.reservations.length > 0 ? (
             <div className="dashboard-book-list">
-              {data.reservations.slice(0, 5).map((item) => (
+              {data.reservations.slice(0, 3).map((item) => (
                 <div className="dashboard-list-item dashboard-book-item" key={item.reservation_id}>
                   <BookCover coverImage={item.cover_image} title={item.title} />
                   <div className="dashboard-book-content">
                     <strong>{item.title}</strong>
-                    <p>Reserved on: {new Date(item.reservation_date).toLocaleDateString()}</p>
+                    <p>Reserved on: {formatDateTime(item.reservation_date)}</p>
                     <span>{item.status}</span>
                   </div>
                 </div>
@@ -442,7 +444,7 @@ function MemberDashboard() {
                   <BookCover coverImage={book.cover_image} title={book.title} />
                   <div className="dashboard-book-content">
                     <strong>{book.title}</strong>
-                    <p>Due: {new Date(book.due_date).toLocaleDateString()}</p>
+                    <p>Due: {formatDate(book.due_date)}</p>
                     <span>{formatDueStatus(book)}</span>
                   </div>
                 </div>
@@ -466,53 +468,29 @@ function MemberDashboard() {
 
         <div className="dashboard-actions">
 
-
-          <button
-            onClick={() =>
-              navigate("/member/books")
-            }
-          >
+          <Button onClick={() => navigate("/member/books")}>
             Browse Books
-          </button>
+          </Button>
 
-
-          <button
-            onClick={() =>
-              navigate("/member/borrowed")
-            }
-          >
+          <Button onClick={() => navigate("/member/borrowed")}>
             My Borrowed Books
-          </button>
+          </Button>
 
-
-          <button
-            onClick={() =>
-              navigate("/member/reservations")
-            }
-          >
+          <Button onClick={() => navigate("/member/reservations")}>
             My Reservations
-          </button>
+          </Button>
 
-
-          <button
-            onClick={() =>
-              navigate("/member/fines")
-            }
-          >
+          <Button onClick={() => navigate("/member/fines")}>
             Pay Fines
-          </button>
+          </Button>
 
-
-          <button
-            onClick={() =>
-              navigate("/member/payments")
-            }
-          >
+          <Button onClick={() => navigate("/member/payments")}>
             Payment History
-          </button>
+          </Button>
 
-          <button onClick={() => navigate("/member/contact")}>Contact Library</button>
-
+          <Button onClick={() => navigate("/member/contact")}>
+            Contact Library
+          </Button>
 
         </div>
 

@@ -10,6 +10,7 @@ import "./MemberBooks.css";
 function MemberBooks() {
   const [books, setBooks] = useState([]);
   const [member, setMember] = useState(null);
+  const [userTransactions, setUserTransactions] = useState([]);
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -29,7 +30,6 @@ function MemberBooks() {
       return null;
     }
 
-    // If the backend already returns a complete URL
     if (
       coverImage.startsWith("http://") ||
       coverImage.startsWith("https://")
@@ -37,7 +37,6 @@ function MemberBooks() {
       return coverImage;
     }
 
-    // Remove accidental leading slash duplication
     const normalizedPath = coverImage.startsWith("/")
       ? coverImage
       : `/${coverImage}`;
@@ -45,19 +44,32 @@ function MemberBooks() {
     return `${API_BASE_URL}${normalizedPath}`;
   };
 
-  // Load member profile
+  // Load member profile & user transactions
   useEffect(() => {
-    const loadMember = async () => {
+    const loadMemberData = async () => {
       try {
-        const data = await memberPortalService.getProfile();
-        setMember(data);
+        const [memberData, txData] = await Promise.all([
+          memberPortalService.getProfile().catch(() => null),
+          memberPortalService.getBorrowedBooks().catch(() => []),
+        ]);
+        if (memberData) setMember(memberData);
+        if (Array.isArray(txData)) setUserTransactions(txData);
       } catch (error) {
-        console.error("Member profile error:", error);
+        console.error("Member data error:", error);
       }
     };
 
-    loadMember();
+    loadMemberData();
   }, []);
+
+  const refreshUserTransactions = async () => {
+    try {
+      const txData = await memberPortalService.getBorrowedBooks();
+      if (Array.isArray(txData)) setUserTransactions(txData);
+    } catch (err) {
+      console.error("Failed to refresh user transactions", err);
+    }
+  };
 
   // Load books
   const loadBooks = async () => {
@@ -65,7 +77,6 @@ function MemberBooks() {
       setLoading(true);
 
       let data;
-
       if (search.trim()) {
         data = await bookService.search(search);
       } else {
@@ -73,6 +84,7 @@ function MemberBooks() {
       }
 
       setBooks(data);
+      await refreshUserTransactions();
     } catch (error) {
       console.error("Books loading error:", error);
       setBooks([]);
@@ -96,10 +108,14 @@ function MemberBooks() {
     const load = async () => {
       try {
         setLoading(true);
-        const data = search.trim()
-          ? await bookService.search(search)
-          : await bookService.getAll();
-        if (!cancelled) setBooks(data);
+        const [data, txData] = await Promise.all([
+          search.trim() ? bookService.search(search) : bookService.getAll(),
+          memberPortalService.getBorrowedBooks().catch(() => []),
+        ]);
+        if (!cancelled) {
+          setBooks(data);
+          if (Array.isArray(txData)) setUserTransactions(txData);
+        }
       } catch (error) {
         console.error("Books loading error:", error);
         if (!cancelled) setBooks([]);
@@ -130,15 +146,16 @@ function MemberBooks() {
         setFeedback({ type: "success", message: "Borrow request submitted successfully. Awaiting library issuance." });
       } else {
         await memberPortalService.reserveBook({ book_id: book.book_id });
-          setFeedback({ type: "success", message: "Book reservation submitted successfully." });
+        setFeedback({ type: "success", message: "Book reservation submitted successfully." });
       }
 
       await loadBooks();
       setConfirmation(null);
     } catch (error) {
       console.error(`${type} error:`, error);
-      setFeedback({ type: "error", message: error.response?.data?.message || `Unable to ${type} book.` });
-      notify(error.response?.data?.message || `Unable to ${type} book.`, "error");
+      const msg = error.response?.data?.message || `Unable to ${type} book.`;
+      setFeedback({ type: "error", message: msg });
+      notify(msg, "error");
     } finally {
       setBorrowing(null);
     }
@@ -176,8 +193,11 @@ function MemberBooks() {
         ) : (
           <div className="member-book-grid">
             {books.map((book) => {
-              const coverUrl = getBookCoverUrl(
-                book.cover_image
+              const coverUrl = getBookCoverUrl(book.cover_image);
+
+              // Check if member already has active transaction/request for this book
+              const activeTx = userTransactions.find(
+                (t) => Number(t.book_id) === Number(book.book_id) && ["Pending", "Issued", "Overdue"].includes(t.status) && !t.return_date
               );
 
               return (
@@ -206,39 +226,40 @@ function MemberBooks() {
 
                   <div className="member-book-content">
                     <div className="book-header">
-                    <h3>{book.title}</h3>
+                      <h3>{book.title}</h3>
 
-                    <span
-                      className={
-                        book.available_copies > 0
-                          ? "available"
-                          : "unavailable"
-                      }
-                    >
-                      {book.available_copies > 0
-                        ? "Available"
-                        : "Unavailable"}
-                    </span>
+                      <span
+                        className={
+                          book.available_copies > 0
+                            ? "available"
+                            : "unavailable"
+                        }
+                      >
+                        {book.available_copies > 0
+                          ? "Available"
+                          : "Unavailable"}
+                      </span>
                     </div>
 
                     <p>
-                      <strong>Author:</strong>{" "}
-                      {book.author}
+                      <strong>Author:</strong> {book.author}
                     </p>
 
                     <p>
-                      <strong>Category:</strong>{" "}
-                      {book.category}
+                      <strong>Category:</strong> {book.category}
                     </p>
 
                     <p>
-                      <strong>Copies:</strong>{" "}
-                      {book.available_copies}
+                      <strong>Copies:</strong> {book.available_copies}
                     </p>
                   </div>
 
                   <div className="member-book-actions">
-                    {book.available_copies > 0 ? (
+                    {activeTx ? (
+                      <button className="book-action-btn" disabled style={{ opacity: 0.7, cursor: "not-allowed" }}>
+                        {activeTx.status === "Pending" ? "Requested" : "Borrowed"}
+                      </button>
+                    ) : book.available_copies > 0 ? (
                       <button className="book-action-btn" disabled={borrowing === book.book_id} onClick={() => handleBorrow(book)}>
                         {borrowing === book.book_id ? "Requesting..." : "Request to Borrow"}
                       </button>

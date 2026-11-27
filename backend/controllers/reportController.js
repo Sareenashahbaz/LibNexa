@@ -2,26 +2,16 @@ const Report = require("../models/reportModel");
 const PDFDocument = require("pdfkit");
 const ExcelJS = require("exceljs");
 const intelligenceModel = require("../models/intelligenceModel");
+const { calculateHealthScore, evaluateMemberRisk } = require("./intelligenceController");
 
 /* =========================================================
-   RULE-BASED MEMBER RISK
-   Only unpaid fines should reach this function.
+   RULE-BASED MEMBER RISK HELPER
 ========================================================= */
 
 const getMemberRiskLevel = (member) => {
-    const fineCount = Number(member.fine_count || 0);
-    const totalFines = Number(member.total_fines || 0);
-
-    if (fineCount >= 3 || totalFines >= 2000) {
-        return "High";
-    }
-
-    if (fineCount >= 1 || totalFines >= 500) {
-        return "Medium";
-    }
-
-    return "Low";
+    return evaluateMemberRisk(member).risk_level;
 };
+
 
 /* =========================================================
    REPORT COLORS
@@ -1110,226 +1100,28 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 /*
                  * =====================================================
-                 * PREPARE DATA
+                 * PREPARE DATA USING SHARED ENGINE
                  * =====================================================
                  */
 
-                const health = healthData?.[0] || {};
+                const healthCalculation = calculateHealthScore(healthData, riskData);
+                const score = healthCalculation.health_score;
+                const healthGrade = healthCalculation.health_grade;
+                const penalties = healthCalculation.penalties;
+                const metrics = healthCalculation.metrics;
+
                 const books = acquisitionData || [];
-                const members = riskData || [];
+                const members = (riskData || []).map(evaluateMemberRisk);
 
-                /*
-                 * =====================================================
-                 * MEMBER RISK
-                 *
-                 * IMPORTANT:
-                 * getMemberRiskData() now returns ONLY UNPAID fines.
-                 *
-                 * Therefore the report uses exactly the same
-                 * risk rules as intelligenceController.js.
-                 * =====================================================
-                 */
+                const pendingReservations = metrics.pendingReservations;
+                const unpaidFinesCount = metrics.unpaidFinesCount;
+                const unpaidFinesAmount = metrics.unpaidFinesAmount;
+                const outOfStockBooks = metrics.outOfStockBooks;
 
-                const memberRiskData = members.map(member => {
-
-                    const fineCount =
-                        Number(member.fine_count) || 0;
-
-                    const totalFines =
-                        Number(member.total_fines) || 0;
-
-                    let riskLevel = "Low";
-
-                    let recommendation =
-                        "No action required";
-
-                    if (
-                        fineCount >= 3 ||
-                        totalFines >= 2000
-                    ) {
-                        riskLevel = "High";
-
-                        recommendation =
-                            "Monitor borrowing activity and send warning";
-                    }
-                    else if (
-                        fineCount >= 1 ||
-                        totalFines >= 500
-                    ) {
-                        riskLevel = "Medium";
-
-                        recommendation =
-                            "Send reminder and monitor future returns";
-                    }
-
-                    return {
-                        member_id: member.member_id,
-                        member_name: member.full_name,
-                        fine_count: fineCount,
-                        total_fines: totalFines,
-                        risk_level: riskLevel,
-                        recommendation
-                    };
-                });
-
-                /*
-                 * =====================================================
-                 * HEALTH SCORE
-                 *
-                 * THIS IS IDENTICAL TO intelligenceController.js
-                 *
-                 * Starting score = 100
-                 *
-                 * Reservation:
-                 *   2 points each, maximum 25
-                 *
-                 * Unpaid fine amount:
-                 *   1 point per Rs. 500, maximum 25
-                 *
-                 * Out of stock:
-                 *   10 points each, maximum 20
-                 *
-                 * Risk members:
-                 *   High = 10
-                 *   Medium = 5
-                 *   maximum 30
-                 * =====================================================
-                 */
-
-                const pendingReservations =
-                    Number(
-                        health.total_pending_reservations
-                    ) || 0;
-
-                const unpaidFinesCount =
-                    Number(
-                        health.unpaid_fines_count
-                    ) || 0;
-
-                const unpaidFinesAmount =
-                    Number(
-                        health.unpaid_fines_amount
-                    ) || 0;
-
-                const outOfStockBooks =
-                    Number(
-                        health.out_of_stock_books
-                    ) || 0;
-
-
-                /*
-                 * RESERVATION PENALTY
-                 */
-
-                const reservationPenalty =
-                    Math.min(
-                        pendingReservations * 2,
-                        25
-                    );
-
-
-                /*
-                 * FINE PENALTY
-                 *
-                 * IMPORTANT:
-                 * Uses unpaid FINE AMOUNT, not fine count.
-                 */
-
-                const finePenalty =
-                    Math.min(
-                        Math.round(
-                            unpaidFinesAmount / 500
-                        ),
-                        25
-                    );
-
-
-                /*
-                 * INVENTORY PENALTY
-                 */
-
-                const inventoryPenalty =
-                    Math.min(
-                        outOfStockBooks * 10,
-                        20
-                    );
-
-
-                /*
-                 * RISK MEMBER PENALTY
-                 */
-
-                let riskPenalty = 0;
-
-                members.forEach(member => {
-
-                    const fineCount =
-                        Number(member.fine_count) || 0;
-
-                    const totalFines =
-                        Number(member.total_fines) || 0;
-
-                    if (
-                        fineCount >= 3 ||
-                        totalFines >= 2000
-                    ) {
-                        riskPenalty += 10;
-                    }
-                    else if (
-                        fineCount >= 1 ||
-                        totalFines >= 500
-                    ) {
-                        riskPenalty += 5;
-                    }
-                });
-
-                riskPenalty =
-                    Math.min(
-                        riskPenalty,
-                        30
-                    );
-
-
-                /*
-                 * FINAL SCORE
-                 *
-                 * SAME FORMULA AS FRONTEND
-                 */
-
-                let score =
-                    100 -
-                    reservationPenalty -
-                    finePenalty -
-                    inventoryPenalty -
-                    riskPenalty;
-
-                score = Math.max(
-                    0,
-                    Math.min(100, score)
-                );
-
-
-                /*
-                 * HEALTH GRADE
-                 *
-                 * SAME THRESHOLDS AS FRONTEND
-                 */
-
-                let healthGrade = "Critical";
-
-                if (score >= 90) {
-                    healthGrade = "Excellent";
-                }
-                else if (score >= 75) {
-                    healthGrade = "Good";
-                }
-                else if (score >= 60) {
-                    healthGrade = "Fair";
-                }
-                else if (score >= 40) {
-                    healthGrade = "Needs Attention";
-                }
-
+                const reservationPenalty = penalties.reservationPenalty;
+                const finePenalty = penalties.finePenalty;
+                const inventoryPenalty = penalties.inventoryPenalty;
+                const riskPenalty = penalties.riskPenalty;
 
                 /*
                  * =====================================================
@@ -1532,14 +1324,9 @@ const exportLibraryIntelligencePDF = (req, res) => {
                     ],
                     [
                         {
-                            factor: "Pending Reservations",
-                            penalty: `-${reservationPenalty}`,
-                            basis: `${pendingReservations} pending`
-                        },
-                        {
-                            factor: "Unpaid Fines",
-                            penalty: `-${finePenalty}`,
-                            basis: `Rs. ${unpaidFinesAmount.toFixed(2)} unpaid`
+                            factor: "Overdue Loans",
+                            penalty: `-${penalties.overduePenalty || 0}`,
+                            basis: `${metrics.totalOverdueLoans || 0} overdue`
                         },
                         {
                             factor: "Out-of-Stock Books",
@@ -1547,9 +1334,14 @@ const exportLibraryIntelligencePDF = (req, res) => {
                             basis: `${outOfStockBooks} books`
                         },
                         {
-                            factor: "Risk Members",
+                            factor: "Pending Reservations",
+                            penalty: `-${reservationPenalty}`,
+                            basis: `${pendingReservations} pending`
+                        },
+                        {
+                            factor: "Unpaid Fines & Member Risk",
                             penalty: `-${riskPenalty}`,
-                            basis: "High / Medium risk members"
+                            basis: `Rs. ${unpaidFinesAmount.toFixed(2)} unpaid / ${metrics.highRiskCount || 0} high risk`
                         }
                     ]
                 );
@@ -1587,10 +1379,10 @@ const exportLibraryIntelligencePDF = (req, res) => {
                 });
 
 
-                memberRiskData.forEach(member => {
+                members.forEach(member => {
 
                     if (
-                        Number(member.total_fines) >= 2000
+                        member.risk_level === "High"
                     ) {
 
                         alertsFound = true;
@@ -1599,7 +1391,7 @@ const exportLibraryIntelligencePDF = (req, res) => {
                             .fontSize(10)
                             .font("Helvetica")
                             .text(
-                                `ALERT: ${member.member_name} has accumulated Rs. ${Number(member.total_fines).toFixed(2)} in unpaid fines.`
+                                `ALERT: ${member.member_name} requires administrative attention: Rs. ${Number(member.total_fines).toFixed(2)} unpaid fines, ${member.overdue_count} overdue loan(s).`
                             );
                     }
                 });
@@ -1630,9 +1422,9 @@ const exportLibraryIntelligencePDF = (req, res) => {
                 );
 
                 const riskyMembers =
-                    memberRiskData.filter(
+                    members.filter(
                         member =>
-                            Number(member.total_fines) > 0
+                            member.risk_level === "High" || member.risk_level === "Medium"
                     );
 
                 if (riskyMembers.length === 0) {

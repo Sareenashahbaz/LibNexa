@@ -126,84 +126,8 @@
    Quick Actions
 ===================================== */
 
-
 .member-dashboard__actions {
-
-  width:100%;
-
-}
-
-
-
-.dashboard-actions {
-
-  display:flex;
-
-  flex-wrap:wrap;
-
-  gap:16px;
-
-  margin-top:20px;
-
-}
-
-
-
-.dashboard-actions button {
-
-  padding:12px 22px;
-
-  border:none;
-
-  border-radius:12px;
-
-  background:var(--primary-color);
-
-  color:white;
-
-  font-weight:600;
-
-  cursor:pointer;
-
-  transition:.25s ease;
-
-}
-
-
-
-.dashboard-actions button:hover {
-
-  transform:translateY(-3px);
-
-  opacity:.9;
-
-}
-
-
-
-
-
-/* =====================================
-   Mobile
-===================================== */
-
-
-@media(max-width:700px){
-
-  .dashboard-actions {
-
-    flex-direction:column;
-
-  }
-
-
-  .dashboard-actions button {
-
-    width:100%;
-
-  }
-
-
+  width: 100%;
 }
 /* =====================================
    Dashboard Activity Items
@@ -273,73 +197,13 @@
 
 
 
-/* Quick Action Buttons */
-
-.dashboard-actions {
-
-  display: flex;
-
-  gap: 15px;
-
-  flex-wrap: wrap;
-
-  margin-top: 20px;
-
-}
-
-
-
-.dashboard-actions button {
-
-  padding: 12px 22px;
-
-  border-radius: 12px;
-
-  border: none;
-
-  background: #2563eb;
-
-  color: white;
-
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition: 0.25s ease;
-
-}
-
-
-
-.dashboard-actions button:hover {
-
-  transform: translateY(-3px);
-
-  opacity: 0.9;
-
-}
-/* =====================================
-   Dashboard Book Cover
-===================================== */
-
-.dashboard-list-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .dashboard-book-cover {
   width: 45px;
   height: 62px;
-
   object-fit: cover;
-
   border-radius: 6px;
-
   flex-shrink: 0;
-
-  box-shadow:
-    0 3px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 
 .member-dashboard { gap: var(--space-4); }
@@ -352,8 +216,36 @@
 .member-dashboard__activity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .member-dashboard__activity-grid > .card, .member-dashboard__quick-actions { min-height: 260px; }
 .member-dashboard__quick-actions { padding: var(--space-4); }
-.member-dashboard__quick-actions .dashboard-actions { margin-top: var(--space-3); gap: var(--space-2); }
-.member-dashboard__quick-actions .dashboard-actions button { flex: 0 1 180px; min-height: 42px; padding: 10px 16px; }
+.member-dashboard__quick-actions .dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.member-dashboard__quick-actions .dashboard-actions .btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .member-dashboard__quick-actions .dashboard-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .member-dashboard__quick-actions .dashboard-actions {
+    grid-template-columns: 1fr;
+  }
+}
 .dashboard-book-card { align-items: flex-start; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); box-shadow: var(--shadow-sm); }
 .dashboard-book-card .dashboard-book-cover { width: 58px; height: 80px; }
 .dashboard-book-card .dashboard-book-content { min-width: 0; }

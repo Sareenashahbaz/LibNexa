@@ -33,73 +33,47 @@
 
 .settings-card {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 1rem;
-
   padding: 1.35rem;
-
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: var(--radius-xl, 18px);
-
   box-shadow: var(--shadow-sm, 0 4px 12px rgba(15, 23, 42, 0.05));
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .settings-card:hover {
   transform: translateY(-3px);
-
   border-color: rgba(37, 85, 195, 0.25);
-
-  box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
-
-
-/* =========================================================
-   SETTINGS ICON
-========================================================= */
 
 .settings-icon {
   display: grid;
   place-items: center;
-
   width: 50px;
   height: 50px;
-
   flex: 0 0 50px;
-
   border-radius: 14px;
-
   color: #ffffff;
-
-  background:
-    linear-gradient(
-      135deg,
-      #173b8c 0%,
-      #2455c3 100%
-    );
-
+  background: linear-gradient(135deg, #173b8c 0%, #2455c3 100%);
   font-size: 1.35rem;
-
-  box-shadow:
-    0 8px 18px rgba(23, 59, 140, 0.18);
+  box-shadow: 0 8px 18px rgba(23, 59, 140, 0.18);
+  align-self: flex-start;
 }
-
-
-/* =========================================================
-   SETTINGS CONTENT
-========================================================= */
 
 .settings-content {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
+.settings-content .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
 
 .settings-header {
   display: flex;

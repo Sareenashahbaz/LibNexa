@@ -16,9 +16,14 @@ const cancel = async (id) => {
   return (await api.put(`/reservations/cancel/${id}`)).data;
 };
 
+const issue = async (id) => {
+  return (await api.post(`/reservations/${id}/issue`)).data;
+};
+
 export default {
   getAll,
   getPendingReservations,
   create,
   cancel,
+  issue,
 };

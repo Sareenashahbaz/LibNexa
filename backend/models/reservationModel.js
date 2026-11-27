@@ -77,10 +77,62 @@ const getReservationDetails = (callback) => {
     const query = `
         SELECT
             r.reservation_id,
+            r.member_id,
+            r.book_id,
             m.full_name,
             b.title,
+            b.available_copies,
+            b.status AS book_status,
             r.reservation_date,
-            r.status
+            r.status,
+            CASE
+                WHEN r.status = 'Pending' THEN (
+                    SELECT COUNT(*) + 1
+                    FROM reservations r2
+                    WHERE r2.book_id = r.book_id
+                      AND r2.status = 'Pending'
+                      AND (
+                          r2.reservation_date < r.reservation_date
+                          OR (r2.reservation_date = r.reservation_date AND r2.reservation_id < r.reservation_id)
+                      )
+                )
+                ELSE NULL
+            END AS queue_position,
+            CASE
+                WHEN r.status = 'Pending' AND (
+                    SELECT COUNT(*) + 1
+                    FROM reservations r2
+                    WHERE r2.book_id = r.book_id
+                      AND r2.status = 'Pending'
+                      AND (
+                          r2.reservation_date < r.reservation_date
+                          OR (r2.reservation_date = r.reservation_date AND r2.reservation_id < r.reservation_id)
+                      )
+                ) <= GREATEST(
+                    b.available_copies - (
+                        SELECT COUNT(*)
+                        FROM transactions t
+                        LEFT JOIN reservations linked
+                          ON linked.reservation_id = t.reservation_id
+                         AND linked.status = 'Pending'
+                        WHERE t.book_id = r.book_id
+                          AND t.status = 'Pending'
+                          AND linked.reservation_id IS NULL
+                    ),
+                    0
+                ) THEN 1
+                ELSE 0
+            END AS can_issue,
+            (
+                SELECT t.transaction_id
+                FROM transactions t
+                WHERE t.status = 'Pending'
+                  AND (
+                      t.reservation_id = r.reservation_id
+                      OR (t.reservation_id IS NULL AND t.member_id = r.member_id AND t.book_id = r.book_id)
+                  )
+                LIMIT 1
+            ) AS pending_transaction_id
         FROM reservations r
         JOIN members m
             ON r.member_id = m.member_id
@@ -118,9 +170,11 @@ const cancelReservation = (
 ) => {
 
     const query = `
-        UPDATE reservations
-        SET status = 'Cancelled'
-        WHERE reservation_id = ?
+        UPDATE reservations r
+        LEFT JOIN transactions t ON t.reservation_id = r.reservation_id AND t.status = 'Pending'
+        SET r.status = 'Cancelled',
+            t.status = CASE WHEN t.transaction_id IS NOT NULL THEN 'Cancelled' ELSE t.status END
+        WHERE r.reservation_id = ?
     `;
 
     db.query(
@@ -155,8 +209,58 @@ const getReservationsByMember = (memberId, callback) => {
             b.book_id,
             b.title,
             b.cover_image,
+            b.available_copies,
+            b.status AS book_status,
             r.reservation_date,
-            r.status
+            r.status,
+            CASE
+                WHEN r.status = 'Pending' THEN (
+                    SELECT COUNT(*) + 1
+                    FROM reservations r2
+                    WHERE r2.book_id = r.book_id
+                      AND r2.status = 'Pending'
+                      AND (
+                          r2.reservation_date < r.reservation_date
+                          OR (r2.reservation_date = r.reservation_date AND r2.reservation_id < r.reservation_id)
+                      )
+                )
+                ELSE NULL
+            END AS queue_position,
+            CASE
+                WHEN r.status = 'Pending' AND (
+                    SELECT COUNT(*) + 1
+                    FROM reservations r2
+                    WHERE r2.book_id = r.book_id
+                      AND r2.status = 'Pending'
+                      AND (
+                          r2.reservation_date < r.reservation_date
+                          OR (r2.reservation_date = r.reservation_date AND r2.reservation_id < r.reservation_id)
+                      )
+                ) <= GREATEST(
+                    b.available_copies - (
+                        SELECT COUNT(*)
+                        FROM transactions t
+                        LEFT JOIN reservations linked
+                          ON linked.reservation_id = t.reservation_id
+                         AND linked.status = 'Pending'
+                        WHERE t.book_id = r.book_id
+                          AND t.status = 'Pending'
+                          AND linked.reservation_id IS NULL
+                    ),
+                    0
+                ) THEN 1
+                ELSE 0
+            END AS can_issue,
+            (
+                SELECT t.transaction_id
+                FROM transactions t
+                WHERE t.status = 'Pending'
+                  AND (
+                      t.reservation_id = r.reservation_id
+                      OR (t.reservation_id IS NULL AND t.member_id = r.member_id AND t.book_id = r.book_id)
+                  )
+                LIMIT 1
+            ) AS pending_transaction_id
         FROM reservations r
         JOIN members m
             ON r.member_id = m.member_id

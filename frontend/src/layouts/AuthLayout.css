@@ -1,57 +1,9 @@
-.auth-layout{
-display:flex;
-min-height:100vh;
-background:#f5f7fb;
+.auth-layout {
+  min-height: 100vh;
+  background: #f3f6fa;
 }
 
-.auth-left{
-flex:1;
-
-background:linear-gradient(
-135deg,
-#102a43,
-#123c69
-);
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-padding:60px;
-
-color:white;
-}
-
-.overlay{
-max-width:500px;
-}
-
-.overlay h1{
-font-size:48px;
-margin-bottom:20px;
-line-height:1.2;
-color:#ffffff;
-}
-
-.overlay p{
-font-size:18px;
-line-height:1.8;
-color:#ffffff;
-opacity:1;
-}
-
-.auth-right{
-width:500px;
-
-background:white;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-padding:40px;
+.auth-right {
+  width: 100%;
+  min-height: 100vh;
 }

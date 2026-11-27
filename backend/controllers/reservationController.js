@@ -414,6 +414,114 @@ const getMemberReservations = (req, res) => {
     );
 };
 
+const transactions = require('../models/transactionModel');
+
+const issueReservation = async (req, res) => {
+    const reservationId = Number(req.params.id);
+    if (!Number.isInteger(reservationId) || reservationId < 1) {
+        return res.status(400).json({ message: 'A valid reservation ID is required.' });
+    }
+
+    try {
+        const settings = req.systemSettings || {};
+        const loanPeriodDays = Number(settings.loan_period_days) || 14;
+        const maxBorrowLimit = Number(settings.max_borrow_limit) || 5;
+
+        const result = await transactions.withTransaction(async (query) => {
+            const resRows = await query(
+                "SELECT r.reservation_id, r.member_id, r.book_id, r.status, m.status AS member_status, b.available_copies, b.status AS book_status FROM reservations r JOIN members m ON m.member_id = r.member_id JOIN books b ON b.book_id = r.book_id WHERE r.reservation_id = ? FOR UPDATE",
+                [reservationId]
+            );
+
+            if (!resRows.length) {
+                throw Object.assign(new Error('Reservation not found'), { statusCode: 404 });
+            }
+
+            const reservation = resRows[0];
+            if (reservation.status !== 'Pending') {
+                throw Object.assign(new Error('Only pending reservations can be issued.'), { statusCode: 400 });
+            }
+            if (reservation.book_status !== 'Active') {
+                throw Object.assign(new Error('This book is no longer in circulation.'), { statusCode: 400 });
+            }
+            if (reservation.member_status !== 'Active') {
+                throw Object.assign(new Error('This member is inactive and cannot be issued books.'), { statusCode: 400 });
+            }
+            if (Number(reservation.available_copies) <= 0) {
+                throw Object.assign(new Error('No copies of this book are currently available for issue.'), { statusCode: 400 });
+            }
+
+            const pendingRes = await query(
+                "SELECT reservation_id, member_id FROM reservations WHERE book_id = ? AND status = 'Pending' ORDER BY reservation_date ASC, reservation_id ASC FOR UPDATE",
+                [reservation.book_id]
+            );
+
+            const pendingTransactions = await query(
+                "SELECT transaction_id, member_id, reservation_id FROM transactions WHERE book_id = ? AND status = 'Pending' FOR UPDATE",
+                [reservation.book_id]
+            );
+            const activeReservationIds = new Set(pendingRes.map((item) => item.reservation_id));
+            const nonQueueClaims = pendingTransactions.filter((transaction) => !transaction.reservation_id || !activeReservationIds.has(transaction.reservation_id)).length;
+            const allocatableQueueSlots = Math.max(Number(reservation.available_copies) - nonQueueClaims, 0);
+            const queuePosition = pendingRes.findIndex((item) => item.reservation_id === reservationId) + 1;
+
+            if (!queuePosition || queuePosition > allocatableQueueSlots) {
+                throw Object.assign(
+                    new Error('This reservation is not currently within the available FIFO allocation.'),
+                    { statusCode: 400 }
+                );
+            }
+
+            const pendingTx = pendingTransactions.filter((transaction) =>
+                transaction.reservation_id === reservationId ||
+                (transaction.reservation_id === null && transaction.member_id === reservation.member_id)
+            );
+
+            if (pendingTx.length > 0) {
+                const copies = await query('UPDATE books SET available_copies = available_copies - 1 WHERE book_id = ? AND available_copies > 0', [reservation.book_id]);
+                if (!copies.affectedRows) throw Object.assign(new Error('Book is not available for issue.'), { statusCode: 400 });
+
+                await query(
+                    "UPDATE transactions SET status = 'Issued', reservation_id = ?, issue_date = CURDATE(), due_date = DATE_ADD(CURDATE(), INTERVAL ? DAY) WHERE transaction_id = ? AND status = 'Pending'",
+                    [reservationId, loanPeriodDays, pendingTx[0].transaction_id]
+                );
+
+                await query("UPDATE reservations SET status = 'Completed' WHERE reservation_id = ? AND status = 'Pending'", [reservationId]);
+
+                return { transactionId: pendingTx[0].transaction_id, wasPending: true };
+            } else {
+                const duplicate = await query("SELECT transaction_id FROM transactions WHERE member_id = ? AND book_id = ? AND status IN ('Issued', 'Overdue') LIMIT 1", [reservation.member_id, reservation.book_id]);
+                if (duplicate.length) throw Object.assign(new Error('This member already has an active loan for this book.'), { statusCode: 409 });
+
+                const active = await query("SELECT COUNT(*) AS count FROM transactions WHERE member_id = ? AND status IN ('Pending', 'Issued', 'Overdue')", [reservation.member_id]);
+                if (Number(active[0].count) >= maxBorrowLimit) throw Object.assign(new Error(`This member has reached the ${maxBorrowLimit}-book borrowing limit.`), { statusCode: 400 });
+
+                const copies = await query('UPDATE books SET available_copies = available_copies - 1 WHERE book_id = ? AND available_copies > 0', [reservation.book_id]);
+                if (!copies.affectedRows) throw Object.assign(new Error('Book is not available for issue.'), { statusCode: 400 });
+
+                const result = await query(
+                    "INSERT INTO transactions (member_id, book_id, reservation_id, status, issue_date, due_date, requested_at) VALUES (?, ?, ?, 'Issued', CURDATE(), DATE_ADD(CURDATE(), INTERVAL ? DAY), CURRENT_TIMESTAMP)",
+                    [reservation.member_id, reservation.book_id, reservationId, loanPeriodDays]
+                );
+
+                await query("UPDATE reservations SET status = 'Completed' WHERE reservation_id = ? AND status = 'Pending'", [reservationId]);
+
+                return { transactionId: result.insertId, wasPending: false };
+            }
+        });
+
+        res.status(200).json({
+            message: 'Book issued successfully.',
+            transaction_id: result.transactionId,
+            reservation_id: reservationId,
+            status: 'Issued'
+        });
+    } catch (error) {
+        console.error('Unable to issue reserved book:', error);
+        res.status(error.statusCode || 500).json({ message: error.statusCode ? error.message : 'Unable to issue reserved book.' });
+    }
+};
+
 module.exports = {
     reserveBook,
     getAllReservations,
@@ -421,6 +529,6 @@ module.exports = {
     cancelReservation,
     getReservationById,
     getMemberReservations,
-    getPendingReservations
-    
+    getPendingReservations,
+    issueReservation
 };

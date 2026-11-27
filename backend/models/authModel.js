@@ -118,6 +118,10 @@ const getUserById = (
 
 };
 
+const getMemberByUserId = (userId, callback) => {
+    db.query('SELECT member_id, status FROM members WHERE user_id = ?', [userId], callback);
+};
+
 
 
 // ==========================================
@@ -240,6 +244,7 @@ module.exports = {
     createMember,
 
     getUserById,
+    getMemberByUserId,
 
     updatePassword,
 

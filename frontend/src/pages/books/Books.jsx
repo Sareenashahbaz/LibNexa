@@ -23,6 +23,7 @@ const emptyForm = {
   publisher: "",
   publication_year: "",
   total_copies: 1,
+  available_copies: 1,
   shelf_location: "",
   cover_image: null,
 };
@@ -100,6 +101,7 @@ function Books() {
       publisher: book.publisher || "",
       publication_year: book.publication_year || "",
       total_copies: book.total_copies ?? 1,
+      available_copies: book.available_copies ?? book.total_copies ?? 1,
       shelf_location: book.shelf_location || "",
       cover_image: null,
     });
@@ -158,6 +160,12 @@ function Books() {
       errs.total_copies = "Must be at least 1";
     }
 
+    if (form.available_copies === "" || form.available_copies === null || form.available_copies === undefined || Number(form.available_copies) < 0) {
+      errs.available_copies = "Cannot be negative";
+    } else if (Number(form.available_copies) > Number(form.total_copies)) {
+      errs.available_copies = "Available copies cannot be greater than total copies";
+    }
+
     setFormErrors(errs);
 
     return Object.keys(errs).length === 0;
@@ -176,6 +184,7 @@ function Books() {
       const payload = {
         ...form,
         total_copies: Number(form.total_copies),
+        available_copies: Number(form.available_copies),
         publication_year: form.publication_year
           ? Number(form.publication_year)
           : null,
@@ -454,9 +463,22 @@ function Books() {
             label="Total Copies"
             name="total_copies"
             type="number"
+            min="1"
             value={form.total_copies}
             onChange={handleChange}
             error={formErrors.total_copies}
+            required
+          />
+
+          <Input
+            label="Available Copies"
+            name="available_copies"
+            type="number"
+            min="0"
+            max={form.total_copies}
+            value={form.available_copies}
+            onChange={handleChange}
+            error={formErrors.available_copies}
             required
           />
 

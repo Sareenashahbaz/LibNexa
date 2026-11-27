@@ -183,7 +183,7 @@ function Intelligence() {
               ) : (
 
                 <p>
-                  No actionable insights detected.
+                  No actionable insights detected. All systems operating normally.
                 </p>
 
               )}
@@ -277,7 +277,7 @@ function Intelligence() {
 
                     <tr>
                       <td colSpan="6">
-                        No acquisition data available.
+                        No acquisition recommendations at this time. Inventory is balanced.
                       </td>
                     </tr>
 
@@ -304,8 +304,8 @@ function Intelligence() {
                 <h2>Member Risk Watchlist</h2>
 
                 <p>
-                  Members are classified using fine frequency
-                  and accumulated unpaid fine amounts.
+                  Members requiring administrative follow-up based on unpaid fines
+                  and active overdue loans. Accounts in good standing are excluded.
                 </p>
               </div>
 
@@ -372,7 +372,7 @@ function Intelligence() {
 
                     <tr>
                       <td colSpan="5">
-                        No member risk data available.
+                        <strong>No Risky Members</strong> — No members currently require administrative attention. All accounts are in good standing.
                       </td>
                     </tr>
 

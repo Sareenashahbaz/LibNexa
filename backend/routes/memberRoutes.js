@@ -1,4 +1,3 @@
-
 const express = require('express');
 
 const router = express.Router();
@@ -320,6 +319,7 @@ router.post(
     '/',
     verifyToken,
     authorizeRoles('Admin', 'Librarian'),
+    uploadProfileImage.single('official_photo'),
     memberController.addMember
 );
 
@@ -463,6 +463,8 @@ router.put(
     '/:id',
     verifyToken,
     authorizeRoles('Admin', 'Librarian'),
+    memberController.ensureMemberExists,
+    uploadProfileImage.single('official_photo'),
     memberController.updateMember
 );
 
@@ -519,9 +521,12 @@ router.put(
 router.patch(
     '/:id/deactivate',
     verifyToken,
-    authorizeRoles('Admin'),
+    authorizeRoles('Admin', 'Librarian'),
     memberController.deactivateMember
 );
+
+router.patch('/:id/activate', verifyToken, authorizeRoles('Admin', 'Librarian'), memberController.activateMember);
+router.post('/:id/email', verifyToken, authorizeRoles('Admin', 'Librarian'), memberController.emailMember);
 
 /**
  * @swagger
@@ -600,4 +605,3 @@ router.post(
 );
 
 module.exports = router;
-

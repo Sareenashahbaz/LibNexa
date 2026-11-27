@@ -1,9 +1,8 @@
-
 const db = require('../config/db');
 
 
 // ==========================================
-// GET ALL ACTIVE MEMBERS
+// GET ALL MEMBERS
 // ==========================================
 
 const getAllMembers = (callback) => {
@@ -11,7 +10,7 @@ const getAllMembers = (callback) => {
     const sql = `
         SELECT *
         FROM members
-        WHERE status = 'Active'
+        ORDER BY full_name ASC
     `;
 
     db.query(sql, callback);
@@ -38,7 +37,12 @@ const getMemberById = (id, callback) => {
 // ADD MEMBER
 // ==========================================
 
-const addMember = (memberData, callback) => {
+const addMember = (memberData, officialPhoto, callback) => {
+
+    if (typeof officialPhoto === 'function') {
+        callback = officialPhoto;
+        officialPhoto = memberData.official_photo || null;
+    }
 
     const sql = `
         INSERT INTO members
@@ -47,9 +51,10 @@ const addMember = (memberData, callback) => {
             email,
             phone,
             address,
-            membership_date
+            membership_date,
+            official_photo
         )
-        VALUES (?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?)
     `;
 
     const values = [
@@ -57,7 +62,8 @@ const addMember = (memberData, callback) => {
         memberData.email,
         memberData.phone,
         memberData.address,
-        memberData.membership_date
+        memberData.membership_date,
+        officialPhoto || null
     ];
 
     db.query(sql, values, callback);
@@ -68,7 +74,7 @@ const addMember = (memberData, callback) => {
 // UPDATE MEMBER - ADMIN/LIBRARIAN
 // ==========================================
 
-const updateMember = (id, memberData, callback) => {
+const updateMember = (id, memberData, officialPhoto, callback) => {
 
     const sql = `
         UPDATE members
@@ -77,7 +83,8 @@ const updateMember = (id, memberData, callback) => {
             email = ?,
             phone = ?,
             address = ?,
-            membership_date = ?
+            membership_date = ?,
+            official_photo = COALESCE(?, official_photo)
         WHERE member_id = ?
     `;
 
@@ -87,6 +94,7 @@ const updateMember = (id, memberData, callback) => {
         memberData.phone,
         memberData.address,
         memberData.membership_date,
+        officialPhoto,
         id
     ];
 
@@ -107,6 +115,18 @@ const deactivateMember = (id, callback) => {
     `;
 
     db.query(sql, [id], callback);
+};
+
+const memberExists = (id, callback) => {
+    db.query(
+        'SELECT member_id FROM members WHERE member_id = ?',
+        [id],
+        callback
+    );
+};
+
+const activateMember = (id, callback) => {
+    db.query("UPDATE members SET status = 'Active' WHERE member_id = ?", [id], callback);
 };
 
 
@@ -240,11 +260,12 @@ module.exports = {
     getMemberById,
     addMember,
     updateMember,
+    memberExists,
     deactivateMember,
+    activateMember,
     searchMembers,
     getMemberByUserId,
     updateProfile,
     updateProfileImage
 
 };
-

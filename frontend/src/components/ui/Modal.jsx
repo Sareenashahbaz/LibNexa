@@ -15,14 +15,24 @@ function Modal({
   maxHeight,
 }) {
   const closeButton = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement;
-    const onKeyDown = (event) => { if (event.key === "Escape" && onClose) onClose(); };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && onCloseRef.current) {
+        onCloseRef.current();
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
     closeButton.current?.focus();
-    return () => { window.removeEventListener("keydown", onKeyDown); previouslyFocused?.focus?.(); };
-  }, [isOpen, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [isOpen]);
   if (!isOpen) return null;
 
   const modalStyle = {

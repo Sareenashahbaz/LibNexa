@@ -29,8 +29,14 @@
 }
 
 .intel-card:first-child { display: flex; flex-direction: column; }
-.intel-card:first-child > .health { flex: 1; }
-.intel-card:first-child > .btn { align-self: flex-start; margin-top: 1rem; }
+.intel-card:first-child > .health { flex: 1; margin-bottom: 1.5rem; }
+.intel-card:first-child > button,
+.intel-card:first-child > .btn { 
+  align-self: flex-start; 
+  margin-top: auto;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+}
 
 .full-width-card {
   grid-column: 1 / -1;

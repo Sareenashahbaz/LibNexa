@@ -19,6 +19,7 @@ import {
   updateInquiry,
   getAllLibrarians,
 } from "../../services/contactInquiryService";
+import { formatDateTime } from "../../utils/dateUtils";
 
 import "./Inquiries.css";
 
@@ -759,191 +760,76 @@ function Inquiries() {
               <thead>
 
                 <tr>
-
-                  <th>
-                    Inquiry
-                  </th>
-
-                  <th>
-                    Subject
-                  </th>
-
-                  <th>
-                    Priority
-                  </th>
-
-                  <th>
-                    Status
-                  </th>
-
-                  <th>
-                    Assigned To
-                  </th>
-
-                  <th>
-                    Date
-                  </th>
-
-                  <th>
-                    Action
-                  </th>
-
+                  <th className="col-inquiry">Inquiry</th>
+                  <th className="col-subject">Subject</th>
+                  <th className="col-priority">Priority</th>
+                  <th className="col-status">Status</th>
+                  <th className="col-assigned">Assigned To</th>
+                  <th className="col-date">Date</th>
+                  <th className="col-action">Action</th>
                 </tr>
-
               </thead>
-
               <tbody>
-
-                {filteredInquiries.map(
-                  (inquiry) => (
-
-                    <tr
-                      key={
-                        inquiry.inquiry_id
-                      }
-                    >
-
-                      <td>
-
-                        <div className="inquiry-person">
-
-                          <div className="inquiry-avatar">
-
-                            {inquiry.name
-                              ?.charAt(0)
-                              ?.toUpperCase()}
-
-                          </div>
-
-                          <div>
-
-                            <strong>
-                              {inquiry.name}
-                            </strong>
-
-                            <span>
-                              {inquiry.email}
-                            </span>
-
-                          </div>
-
+                {filteredInquiries.map((inquiry) => (
+                  <tr key={inquiry.inquiry_id}>
+                    <td className="col-inquiry">
+                      <div className="inquiry-person">
+                        <div className="inquiry-avatar">
+                          {inquiry.name?.charAt(0)?.toUpperCase()}
                         </div>
-
-                      </td>
-
-
-                      <td>
-
-                        <div className="inquiry-subject">
-
-                          <strong>
-                            {inquiry.subject}
-                          </strong>
-
-                          <span>
-                            {inquiry.message}
-                          </span>
-
+                        <div className="inquiry-person-info">
+                          <strong title={inquiry.name}>{inquiry.name}</strong>
+                          <span title={inquiry.email}>{inquiry.email}</span>
                         </div>
-
-                      </td>
-
-
-                      <td>
-
-                        <span
-                          className={`inquiry-badge priority-${inquiry.priority
-                            ?.toLowerCase()}`}
-                        >
-                          {inquiry.priority}
-                        </span>
-
-                      </td>
-
-
-                      <td>
-
-                        <span
-                          className={`inquiry-badge status-${inquiry.status
-                            ?.toLowerCase()
-                            .replace(
-                              /\s+/g,
-                              "-"
-                            )}`}
-                        >
-                          {inquiry.status}
-                        </span>
-
-                      </td>
-
-
-                      <td>
-
-                        {inquiry.assigned_username ? (
-
-                          <div className="assigned-user">
-
-                            <FaUserTie />
-
-                            <span>
-                              {
-                                inquiry.assigned_username
-                              }
-                            </span>
-
-                          </div>
-
-                        ) : (
-
-                          <span className="unassigned">
-                            Unassigned
-                          </span>
-
-                        )}
-
-                      </td>
-
-
-                      <td>
-
-                        <span className="inquiry-date">
-
-                          {new Date(
-                            inquiry.created_at
-                          ).toLocaleDateString(
-                            undefined,
-                            {
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                            }
-                          )}
-
-                        </span>
-
-                      </td>
-
-
-                      <td>
-
-                        <button
-                          className="view-inquiry-btn"
-                          onClick={() =>
-                            handleOpenInquiry(
-                              inquiry.inquiry_id
-                            )
-                          }
-                        >
-
-                          <FaEye />
-
-                          View
-
-                        </button>
-
-                      </td>
-
-                    </tr>
+                      </div>
+                    </td>
+                    <td className="col-subject">
+                      <div className="inquiry-subject">
+                        <strong title={inquiry.subject}>{inquiry.subject}</strong>
+                        <span>{inquiry.message}</span>
+                      </div>
+                    </td>
+                    <td className="col-priority">
+                      <span
+                        className={`inquiry-badge priority-${inquiry.priority?.toLowerCase()}`}
+                      >
+                        {inquiry.priority}
+                      </span>
+                    </td>
+                    <td className="col-status">
+                      <span
+                        className={`inquiry-badge status-${inquiry.status
+                          ?.toLowerCase()
+                          .replace(/\s+/g, "-")}`}
+                      >
+                        {inquiry.status}
+                      </span>
+                    </td>
+                    <td className="col-assigned">
+                      {inquiry.assigned_username ? (
+                        <div className="assigned-user" title={inquiry.assigned_username}>
+                          <FaUserTie />
+                          <span>{inquiry.assigned_username}</span>
+                        </div>
+                      ) : (
+                        <span className="unassigned">Unassigned</span>
+                      )}
+                    </td>
+                    <td className="col-date">
+                      <span className="inquiry-date">
+                        {formatDateTime(inquiry.created_at)}
+                      </span>
+                    </td>
+                    <td className="col-action">
+                      <button
+                        className="view-inquiry-btn"
+                        onClick={() => handleOpenInquiry(inquiry.inquiry_id)}
+                      >
+                        <FaEye />
+                        View
+                      </button>
+                    </td>
+                  </tr>
 
                   )
                 )}
@@ -1277,9 +1163,9 @@ function Inquiries() {
                         </span>
 
                         <strong>
-                          {new Date(
+                          {formatDateTime(
                             selectedInquiry.created_at
-                          ).toLocaleString()}
+                          )}
                         </strong>
 
                       </div>
@@ -1291,9 +1177,9 @@ function Inquiries() {
                         </span>
 
                         <strong>
-                          {new Date(
+                          {formatDateTime(
                             selectedInquiry.updated_at
-                          ).toLocaleString()}
+                          )}
                         </strong>
 
                       </div>
@@ -1307,9 +1193,9 @@ function Inquiries() {
                         <strong>
                           {
                             selectedInquiry.responded_at
-                              ? new Date(
+                              ? formatDateTime(
                                   selectedInquiry.responded_at
-                                ).toLocaleString()
+                                )
                               : "Not yet responded"
                           }
                         </strong>

@@ -26,10 +26,22 @@ const storage = multer.diskStorage({
     filename: (req, file, cb) => {
 
         const extension =
-            path.extname(file.originalname);
+            path.extname(file.originalname).toLowerCase();
+
+        // Staff uploads for an official member record photo (both add and edit)
+        // use the official-member prefix, while the member-owned profile image
+        // retains its existing user-ID naming.
+        if (file.fieldname === "official_photo" || req.params.id) {
+            return cb(
+                null,
+                `official-member-${req.params.id || "new"}-${Date.now()}-${Math.round(
+                    Math.random() * 1e9
+                )}${extension}`
+            );
+        }
 
         const filename =
-            `member-${req.user.user_id}-${Date.now()}${extension}`;
+            `member-${req.user?.user_id || "profile"}-${Date.now()}${extension}`;
 
         cb(null, filename);
 

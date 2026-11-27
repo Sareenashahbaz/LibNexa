@@ -18,8 +18,10 @@ const sendEmail = async (to, subject, text) => {
         });
 
         console.log(`Email sent to ${to}`);
+        return true;
     } catch (error) {
         console.error('Email Error:', error);
+        return false;
     }
 };
 

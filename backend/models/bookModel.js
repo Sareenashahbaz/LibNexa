@@ -16,11 +16,14 @@ const addBook = (bookData, callback) => {
         publisher,
         publication_year,
         total_copies,
+        available_copies: raw_available_copies,
         shelf_location,
         cover_image
     } = bookData;
 
-    const available_copies = total_copies;
+    const available_copies = (raw_available_copies !== undefined && raw_available_copies !== null && raw_available_copies !== '')
+        ? Number(raw_available_copies)
+        : Number(total_copies);
 
     const sql = `
         INSERT INTO books
@@ -65,10 +68,14 @@ const updateBook = (id, bookData, callback) => {
         publisher,
         publication_year,
         total_copies,
-        available_copies,
+        available_copies: raw_available_copies,
         shelf_location,
         cover_image
     } = bookData;
+
+    const available_copies = (raw_available_copies !== undefined && raw_available_copies !== null && raw_available_copies !== '')
+        ? Number(raw_available_copies)
+        : null;
 
     const sql = `
         UPDATE books
@@ -96,7 +103,7 @@ const updateBook = (id, bookData, callback) => {
             publisher,
             publication_year,
             total_copies,
-            available_copies ?? null,
+            available_copies,
             shelf_location,
             cover_image || null,
             id

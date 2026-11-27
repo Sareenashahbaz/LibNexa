@@ -14,6 +14,7 @@ import useAuth from "../../hooks/useAuth";
 import librarianDashboardService from "../../services/librarianDashboardService";
 import transactionService from "../../services/transactionService";
 import reservationService from "../../services/reservationService";
+import { formatDate, formatDateTime } from "../../utils/dateUtils";
 
 import "./LibrarianDashboard.css";
 
@@ -139,16 +140,6 @@ function LibrarianDashboard() {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
-  };
-
-  const formatDate = (date) => {
-    if (!date) return "—";
-
-    return new Date(date).toLocaleDateString("en-PK", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
   };
 
   const getStatusClass = (status) => {
@@ -351,7 +342,7 @@ function LibrarianDashboard() {
                     </span>
 
                     <small>
-                      {formatDate(transaction.issue_date)}
+                      {formatDateTime(transaction.requested_at || transaction.issue_date)}
                     </small>
 
                   </div>
@@ -445,7 +436,7 @@ function LibrarianDashboard() {
 
                     <small>
                       Requested{" "}
-                      {formatDate(
+                      {formatDateTime(
                         reservation.reservation_date
                       )}
                     </small>

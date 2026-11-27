@@ -13,6 +13,7 @@ import Loader from "../../components/ui/Loader";
 import memberPortalService from "../../services/memberPortalService";
 import useMemberProfile from "../../hooks/useMemberProfile";
 import { getProfileImageUrl } from "../../utils/profileImage";
+import { formatDate } from "../../utils/dateUtils";
 
 import "./MemberProfile.css";
 
@@ -917,11 +918,9 @@ function MemberProfile() {
 
                                 <strong>
 
-                                    {profile.membership_date
-                                        ? new Date(
-                                            profile.membership_date
-                                        ).toLocaleDateString()
-                                        : "—"}
+                                    {formatDate(
+                                        profile.membership_date
+                                    )}
 
                                 </strong>
 

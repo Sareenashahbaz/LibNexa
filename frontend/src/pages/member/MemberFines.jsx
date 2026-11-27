@@ -6,6 +6,7 @@ import Loader from "../../components/ui/Loader";
 import memberPortalService from "../../services/memberPortalService";
 import api from "../../services/api";
 import { useFeedback } from "../../context/FeedbackContext";
+import { formatDateTime } from "../../utils/dateUtils";
 
 import "./MemberFines.css";
 
@@ -158,62 +159,29 @@ function MemberFines() {
   */
 
   const handlePayment = async () => {
-
+    if (processing) return;
     try {
-
       setProcessing(true);
 
+      const response = await api.post("/api/payments/create", {
+        fine_id: selectedFine.fine_id,
+        member_id: member.member_id,
+        amount: selectedFine.fine_amount,
+        payment_method: paymentMethod
+      });
 
-      const response =
-        await api.post(
-          "/payments/create",
-          {
-            fine_id:
-              selectedFine.fine_id,
+      await api.put(`/api/payments/complete/${response.data.payment_id}`);
 
-            member_id:
-              member.member_id,
-
-            amount:
-              selectedFine.fine_amount,
-
-            payment_method:
-              paymentMethod
-          }
-        );
-
-
-      await api.put(
-        `/payments/complete/${response.data.payment_id}`
-      );
-
-
-      notify("Payment completed successfully.");
-
-
+      notify("Fine payment successful.");
       setSelectedFine(null);
-
-
       await loadData();
 
-
     } catch (error) {
-
-      console.error(
-        "Payment failed",
-        error.response?.data || error
-      );
-
-
+      console.error("Payment failed", error.response?.data || error);
       notify(error.response?.data?.message || "Payment failed.", "error");
-
-
     } finally {
-
       setProcessing(false);
-
     }
-
   };
 
 
@@ -382,9 +350,9 @@ function MemberFines() {
 
                       <strong>
 
-                        {new Date(
+                        {formatDateTime(
                           fine.created_at
-                        ).toLocaleDateString()}
+                        )}
 
                       </strong>
 
