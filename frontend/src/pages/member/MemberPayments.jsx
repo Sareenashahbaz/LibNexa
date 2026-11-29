@@ -88,7 +88,7 @@ function MemberPayments() {
                 ? coverImage
                 : `/${coverImage}`;
 
-        return `http://localhost:5000${cleanPath}`;
+        return `https://libnexa-production.up.railway.app${cleanPath}`;
     };
 
 

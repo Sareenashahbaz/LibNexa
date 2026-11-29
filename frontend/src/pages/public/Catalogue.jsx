@@ -97,7 +97,7 @@ function Catalogue() {
    *
    * VITE_API_URL can be configured in the frontend .env file.
    * Example:
-   * VITE_API_URL=http://localhost:5000
+   * VITE_API_URL=https://libnexa-production.up.railway.app
    */
   const getCoverUrl = (coverImage) => {
     if (!coverImage || typeof coverImage !== "string") {
@@ -112,7 +112,7 @@ function Catalogue() {
     }
 
     const apiBaseUrl =
-      import.meta.env.VITE_API_URL || "http://localhost:5000";
+      import.meta.env.VITE_API_URL || "https://libnexa-production.up.railway.app";
 
     return `${apiBaseUrl.replace(/\/$/, "")}/${coverImage.replace(
       /^\//,

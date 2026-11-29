@@ -18,7 +18,7 @@ function MemberBorrowed() {
   const { notify } = useFeedback();
 
   // Backend base URL for book cover images
-  const API_BASE_URL = "http://localhost:5000";
+  const API_BASE_URL = "https://libnexa-production.up.railway.app";
 
   // Build the correct book cover URL
   const getBookCoverUrl = (coverImage) => {

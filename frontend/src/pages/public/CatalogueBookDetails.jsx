@@ -96,7 +96,7 @@ function CatalogueBookDetails() {
       return coverImage;
     }
 
-    return `http://localhost:5000${coverImage}`;
+    return `https://libnexa-production.up.railway.app${coverImage}`;
   };
 
   /*
