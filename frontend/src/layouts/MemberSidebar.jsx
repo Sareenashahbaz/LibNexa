@@ -14,7 +14,7 @@ import {
   FaEnvelope,
 } from "react-icons/fa";
 
-import "./Sidebar.css";
+import "./SideBar.css";
 import libnexaLogo from "../assets/images/libnexa-logo.png";
 import useAuth from "../hooks/useAuth";
 

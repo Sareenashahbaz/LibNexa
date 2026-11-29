@@ -16,7 +16,7 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 
-import "./Sidebar.css";
+import "./SideBar.css";
 
 import useAuth from "../hooks/useAuth";
 
