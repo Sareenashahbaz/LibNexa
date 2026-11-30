@@ -1,5 +1,23 @@
 const db = require("../config/db");
 
+const getReservationExpiryDays = (callback) => {
+    db.query(
+        "SELECT setting_value FROM system_settings WHERE setting_key = 'reservation_expiry_days' LIMIT 1",
+        (error, rows) => {
+            if (error) {
+                return callback(error);
+            }
+
+            const expiryDays = Number(rows[0]?.setting_value || 3);
+            if (!Number.isInteger(expiryDays) || expiryDays < 1) {
+                return callback(new Error("Reservation expiry setting is invalid."));
+            }
+
+            callback(null, expiryDays);
+        }
+    );
+};
+
 /*
  * =========================================================
  * 1. CATEGORY DEMAND
@@ -108,6 +126,7 @@ const getAcquisitionData = (callback) => {
                     FROM reservations r
                     WHERE r.book_id = b.book_id
                       AND r.status = 'Pending'
+                      AND r.reservation_date >= DATE_SUB(NOW(), INTERVAL ? DAY)
                 ),
                 0
             ) AS pending_reservations,
@@ -128,7 +147,12 @@ const getAcquisitionData = (callback) => {
         ORDER BY borrow_count DESC
     `;
 
-    db.query(sql, callback);
+    getReservationExpiryDays((settingError, expiryDays) => {
+        if (settingError) {
+            return callback(settingError);
+        }
+        db.query(sql, [expiryDays], callback);
+    });
 };
 
 
@@ -182,14 +206,6 @@ const getMemberRiskData = (callback) => {
                       AND bt.status IN ('Issued', 'Overdue')
                       AND bt.return_date IS NULL
                       AND bt.due_date < CURDATE()
-                      AND NOT EXISTS (
-                          SELECT 1
-                          FROM transactions ret
-                          WHERE ret.member_id = bt.member_id
-                            AND ret.book_id = bt.book_id
-                            AND ret.issue_date = bt.issue_date
-                            AND ret.status = 'Returned'
-                      )
                 ),
                 0
             ) AS overdue_count,
@@ -201,14 +217,6 @@ const getMemberRiskData = (callback) => {
                     WHERE bt.member_id = m.member_id
                       AND bt.status IN ('Issued', 'Overdue')
                       AND bt.return_date IS NULL
-                      AND NOT EXISTS (
-                          SELECT 1
-                          FROM transactions ret
-                          WHERE ret.member_id = bt.member_id
-                            AND ret.book_id = bt.book_id
-                            AND ret.issue_date = bt.issue_date
-                            AND ret.status = 'Returned'
-                      )
                 ),
                 0
             ) AS active_loan_count
@@ -256,6 +264,7 @@ const getHealthScoreData = (callback) => {
                 SELECT COUNT(*)
                 FROM reservations
                 WHERE status = 'Pending'
+                  AND reservation_date >= DATE_SUB(NOW(), INTERVAL ? DAY)
             ) AS total_pending_reservations,
 
             (
@@ -282,7 +291,7 @@ const getHealthScoreData = (callback) => {
                 FROM transactions
                 WHERE status IN ('Issued', 'Overdue')
                   AND return_date IS NULL
-                  AND due_date < NOW()
+                  AND due_date < CURDATE()
             ) AS total_overdue_loans,
 
             (
@@ -292,7 +301,12 @@ const getHealthScoreData = (callback) => {
             ) AS total_active_members
     `;
 
-    db.query(sql, callback);
+    getReservationExpiryDays((settingError, expiryDays) => {
+        if (settingError) {
+            return callback(settingError);
+        }
+        db.query(sql, [expiryDays], callback);
+    });
 };
 
 

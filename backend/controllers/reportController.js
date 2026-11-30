@@ -2,15 +2,7 @@ const Report = require("../models/reportModel");
 const PDFDocument = require("pdfkit");
 const ExcelJS = require("exceljs");
 const intelligenceModel = require("../models/intelligenceModel");
-const { calculateHealthScore, evaluateMemberRisk } = require("./intelligenceController");
-
-/* =========================================================
-   RULE-BASED MEMBER RISK HELPER
-========================================================= */
-
-const getMemberRiskLevel = (member) => {
-    return evaluateMemberRisk(member).risk_level;
-};
+const { prepareIntelligenceReportData } = require("../utils/intelligenceReportData");
 
 
 /* =========================================================
@@ -39,8 +31,8 @@ const ensureReportSpace = (doc, height) => {
     }
 };
 
-const drawReportSection = (doc, title) => {
-    ensureReportSpace(doc, 34);
+const drawReportSection = (doc, title, reservedSpace = 34) => {
+    ensureReportSpace(doc, Math.max(34, reservedSpace));
 
     const x = doc.page.margins.left;
 
@@ -153,6 +145,103 @@ const drawReportTable = (doc, columns, rows) => {
     });
 
     doc.moveDown(0.8);
+};
+
+const drawIntelligenceTable = (doc, columns, rows) => {
+    const x = doc.page.margins.left;
+    const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    const headerHeight = 28;
+    const horizontalPadding = 6;
+    const verticalPadding = 6;
+
+    const normalizeText = (value) => String(value).replace(/[–—]/g, "-").replace(/•/g, "-");
+
+    const getRowHeight = (row) => {
+        let rowHeight = 20;
+        doc.font("Helvetica").fontSize(8);
+        columns.forEach((column) => {
+            const value = normalizeText(row[column.key] ?? "—");
+            const cellWidth = width * column.width - horizontalPadding * 2;
+            rowHeight = Math.max(
+                rowHeight,
+                doc.heightOfString(value, { width: cellWidth }) + verticalPadding * 2
+            );
+        });
+        return rowHeight;
+    };
+
+    const drawHeader = () => {
+        const y = doc.y;
+        doc.fillColor(REPORT_COLORS.navy).rect(x, y, width, headerHeight).fill();
+
+        let currentX = x;
+        columns.forEach((column) => {
+            const columnWidth = width * column.width;
+            doc.fillColor("#FFFFFF")
+                .font("Helvetica-Bold")
+                .fontSize(8)
+                .text(normalizeText(column.label), currentX + horizontalPadding, y + 6, {
+                    width: columnWidth - horizontalPadding * 2,
+                    height: headerHeight - 8,
+                    ellipsis: true
+                });
+            currentX += columnWidth;
+        });
+        doc.y = y + headerHeight;
+    };
+
+    let headerDrawn = false;
+    if (rows.length === 0) {
+        drawHeader();
+    }
+
+    rows.forEach((row, index) => {
+        const values = columns.map((column) => normalizeText(row[column.key] ?? "—"));
+        const rowHeight = getRowHeight(row);
+        const bottom = doc.page.height - doc.page.margins.bottom;
+        if (!headerDrawn) {
+            if (doc.y + headerHeight + rowHeight > bottom) {
+                doc.addPage();
+            }
+            drawHeader();
+            headerDrawn = true;
+        } else if (doc.y + rowHeight > bottom) {
+            doc.addPage();
+            drawHeader();
+        }
+
+        let currentX = x;
+
+        const y = doc.y;
+        doc.fillColor(index % 2 === 0 ? REPORT_COLORS.paleBlue : "#FFFFFF")
+            .rect(x, y, width, rowHeight)
+            .fill();
+        doc.strokeColor(REPORT_COLORS.border).lineWidth(0.5).rect(x, y, width, rowHeight).stroke();
+
+        values.forEach((value, columnIndex) => {
+            const columnWidth = width * columns[columnIndex].width;
+            doc.fillColor(REPORT_COLORS.text)
+                .font("Helvetica")
+                .fontSize(8)
+                .text(value, currentX + horizontalPadding, y + verticalPadding, {
+                    width: columnWidth - horizontalPadding * 2
+                });
+            currentX += columnWidth;
+        });
+
+        doc.y = y + rowHeight;
+    });
+
+    doc.moveDown(0.8);
+};
+
+const drawReportParagraph = (doc, text, fontSize = 10) => {
+    const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+    const normalizedText = String(text).replace(/[–—]/g, "-").replace(/•/g, "-");
+    doc.font("Helvetica").fontSize(fontSize);
+    const height = doc.heightOfString(normalizedText, { width });
+    ensureReportSpace(doc, height + 4);
+    doc.fillColor(REPORT_COLORS.text).text(normalizedText, { width });
 };
 
 const startStandardReport = (doc, title, subtitle) => {
@@ -1104,23 +1193,27 @@ const exportLibraryIntelligencePDF = (req, res) => {
                  * =====================================================
                  */
 
-                const healthCalculation = calculateHealthScore(healthData, riskData);
+                const reportData = prepareIntelligenceReportData(
+                    healthData,
+                    riskData,
+                    acquisitionData
+                );
+                const healthCalculation = reportData.health;
                 const score = healthCalculation.health_score;
                 const healthGrade = healthCalculation.health_grade;
                 const penalties = healthCalculation.penalties;
                 const metrics = healthCalculation.metrics;
 
-                const books = acquisitionData || [];
-                const members = (riskData || []).map(evaluateMemberRisk);
+                const books = reportData.books;
+                const members = reportData.members;
+                const alerts = reportData.alerts;
+                const recommendations = reportData.recommendations;
 
                 const pendingReservations = metrics.pendingReservations;
                 const unpaidFinesCount = metrics.unpaidFinesCount;
                 const unpaidFinesAmount = metrics.unpaidFinesAmount;
                 const outOfStockBooks = metrics.outOfStockBooks;
 
-                const reservationPenalty = penalties.reservationPenalty;
-                const finePenalty = penalties.finePenalty;
-                const inventoryPenalty = penalties.inventoryPenalty;
                 const riskPenalty = penalties.riskPenalty;
 
                 /*
@@ -1198,12 +1291,10 @@ const exportLibraryIntelligencePDF = (req, res) => {
                     "Executive Summary"
                 );
 
-                doc.fillColor(REPORT_COLORS.text)
-                    .fontSize(10)
-                    .font("Helvetica")
-                    .text(
-                        "This report provides intelligence-driven insights into library performance, inventory pressure, member risk behavior, financial health, and strategic recommendations for decision-making."
-                    );
+                drawReportParagraph(
+                    doc,
+                    `Operational snapshot: ${metrics.totalOverdueLoans} active overdue loans; ${pendingReservations} active pending reservations; ${unpaidFinesCount} unpaid fines totaling PKR ${unpaidFinesAmount.toFixed(2)}; ${outOfStockBooks} active book titles out of stock.`
+                );
 
                 doc.moveDown();
 
@@ -1219,7 +1310,7 @@ const exportLibraryIntelligencePDF = (req, res) => {
                     "Library Health Score"
                 );
 
-                ensureReportSpace(doc, 102);
+                ensureReportSpace(doc, 132);
 
                 const healthX =
                     doc.page.margins.left;
@@ -1234,12 +1325,7 @@ const exportLibraryIntelligencePDF = (req, res) => {
                 doc.fillColor(
                     REPORT_COLORS.lightBlue
                 )
-                    .rect(
-                        healthX,
-                        healthY,
-                        healthWidth,
-                        94
-                    )
+                    .rect(healthX, healthY, healthWidth, 122)
                     .fill();
 
                 doc.fillColor(
@@ -1279,7 +1365,7 @@ const exportLibraryIntelligencePDF = (req, res) => {
                         healthY + 39
                     )
                     .text(
-                        `Outstanding amount: Rs. ${unpaidFinesAmount.toFixed(2)}`,
+                        `Outstanding amount: PKR ${unpaidFinesAmount.toFixed(2)}`,
                         healthX + 165,
                         healthY + 59
                     )
@@ -1287,9 +1373,14 @@ const exportLibraryIntelligencePDF = (req, res) => {
                         `Out-of-stock books: ${outOfStockBooks}`,
                         healthX + 165,
                         healthY + 79
+                    )
+                    .text(
+                        `Active overdue loans: ${metrics.totalOverdueLoans}`,
+                        healthX + 165,
+                        healthY + 99
                     );
 
-                doc.y = healthY + 110;
+                doc.y = healthY + 138;
 
 
                 /*
@@ -1300,7 +1391,8 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 drawReportSection(
                     doc,
-                    "Health Score Breakdown"
+                    "Health Score Breakdown",
+                    160
                 );
 
                 drawReportTable(
@@ -1326,24 +1418,30 @@ const exportLibraryIntelligencePDF = (req, res) => {
                         {
                             factor: "Overdue Loans",
                             penalty: `-${penalties.overduePenalty || 0}`,
-                            basis: `${metrics.totalOverdueLoans || 0} overdue`
+                            basis: `${metrics.totalOverdueLoans || 0} overdue / ${metrics.totalActiveLoans || 0} active`
                         },
                         {
                             factor: "Out-of-Stock Books",
-                            penalty: `-${inventoryPenalty}`,
+                            penalty: `-${penalties.inventoryPenalty}`,
                             basis: `${outOfStockBooks} books`
                         },
                         {
                             factor: "Pending Reservations",
-                            penalty: `-${reservationPenalty}`,
+                            penalty: `-${penalties.reservationPenalty}`,
                             basis: `${pendingReservations} pending`
                         },
                         {
                             factor: "Unpaid Fines & Member Risk",
                             penalty: `-${riskPenalty}`,
-                            basis: `Rs. ${unpaidFinesAmount.toFixed(2)} unpaid / ${metrics.highRiskCount || 0} high risk`
+                            basis: `PKR ${unpaidFinesAmount.toFixed(2)} unpaid / ${metrics.highRiskCount || 0} high risk`
                         }
                     ]
+                );
+
+                drawReportParagraph(
+                    doc,
+                    `Score reconciliation: 100 - ${penalties.overduePenalty} overdue - ${penalties.inventoryPenalty} inventory - ${penalties.reservationPenalty} reservations - ${penalties.riskPenalty} financial/member risk = ${score}.`,
+                    9
                 );
 
 
@@ -1355,56 +1453,19 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 drawReportSection(
                     doc,
-                    "Critical Alerts"
+                    "Critical Alerts",
+                    70
                 );
 
-                let alertsFound = false;
-
-                books.forEach(book => {
-
-                    if (
-                        Number(book.available_copies) === 0 &&
-                        Number(book.pending_reservations) > 0
-                    ) {
-
-                        alertsFound = true;
-
-                        doc
-                            .fontSize(10)
-                            .font("Helvetica")
-                            .text(
-                                `ALERT: ${book.title} is out of stock with ${book.pending_reservations} pending reservations.`
-                            );
-                    }
-                });
-
-
-                members.forEach(member => {
-
-                    if (
-                        member.risk_level === "High"
-                    ) {
-
-                        alertsFound = true;
-
-                        doc
-                            .fontSize(10)
-                            .font("Helvetica")
-                            .text(
-                                `ALERT: ${member.member_name} requires administrative attention: Rs. ${Number(member.total_fines).toFixed(2)} unpaid fines, ${member.overdue_count} overdue loan(s).`
-                            );
-                    }
-                });
-
-
-                if (!alertsFound) {
-
-                    doc
-                        .fontSize(10)
-                        .font("Helvetica")
-                        .text(
-                            "No critical alerts detected."
+                if (alerts.length === 0) {
+                    drawReportParagraph(doc, "No current critical or elevated alerts detected.");
+                } else {
+                    alerts.forEach((alert) => {
+                        drawReportParagraph(
+                            doc,
+                            `${alert.severity} — ${alert.type}: ${alert.message} Action: ${alert.action}`
                         );
+                    });
                 }
 
                 doc.moveDown();
@@ -1418,16 +1479,11 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 drawReportSection(
                     doc,
-                    "Member Risk Overview"
+                    "Member Risk Overview",
+                    100
                 );
 
-                const riskyMembers =
-                    members.filter(
-                        member =>
-                            member.risk_level === "High" || member.risk_level === "Medium"
-                    );
-
-                if (riskyMembers.length === 0) {
+                if (members.length === 0) {
 
                     doc
                         .fontSize(12)
@@ -1438,36 +1494,43 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 } else {
 
-                    drawReportTable(
+                    drawIntelligenceTable(
                         doc,
                         [
                             {
                                 label: "Member",
                                 key: "member_name",
-                                width: 0.40
+                                width: 0.17
                             },
                             {
                                 label: "Fine Count",
                                 key: "fine_count",
-                                width: 0.17
+                                width: 0.09
+                            },
+                            {
+                                label: "Outstanding (PKR)",
+                                key: "outstanding_balance",
+                                width: 0.15
+                            },
+                            {
+                                label: "Overdue Loans",
+                                key: "overdue_count",
+                                width: 0.11
                             },
                             {
                                 label: "Risk Level",
                                 key: "risk_level",
-                                width: 0.18
+                                width: 0.11
                             },
                             {
-                                label: "Total Unpaid",
-                                key: "total_fines",
-                                width: 0.25
+                                label: "Risk Reason",
+                                key: "risk_reason",
+                                width: 0.37
                             }
                         ],
-                        riskyMembers.map(member => ({
+                        members.map(member => ({
                             ...member,
-                            total_fines:
-                                `Rs. ${Number(
-                                    member.total_fines
-                                ).toFixed(2)}`
+                            outstanding_balance: `PKR ${Number(member.total_fines).toFixed(2)}`
                         }))
                     );
                 }
@@ -1483,21 +1546,11 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 drawReportSection(
                     doc,
-                    "Inventory Intelligence"
+                    "Inventory Intelligence",
+                    100
                 );
 
-                const inventoryBooks =
-                    books.filter(
-                        book =>
-                            Number(
-                                book.pending_reservations
-                            ) > 0 ||
-                            Number(
-                                book.borrow_count
-                            ) > 5
-                    );
-
-                if (inventoryBooks.length === 0) {
+                if (books.length === 0) {
 
                     doc
                         .fontSize(12)
@@ -1508,31 +1561,46 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 } else {
 
-                    drawReportTable(
+                    drawIntelligenceTable(
                         doc,
                         [
                             {
                                 label: "Book",
                                 key: "title",
-                                width: 0.45
+                                width: 0.26
                             },
                             {
-                                label: "Borrowed",
+                                label: "Demand (90d)",
+                                key: "recent_borrow_count",
+                                width: 0.11
+                            },
+                            {
+                                label: "Historical",
                                 key: "borrow_count",
-                                width: 0.17
+                                width: 0.10
                             },
                             {
                                 label: "Available",
                                 key: "available_copies",
-                                width: 0.18
+                                width: 0.10
                             },
                             {
                                 label: "Pending",
                                 key: "pending_reservations",
-                                width: 0.20
+                                width: 0.10
+                            },
+                            {
+                                label: "Priority",
+                                key: "priority_level",
+                                width: 0.11
+                            },
+                            {
+                                label: "Recommendation",
+                                key: "recommendation",
+                                width: 0.22
                             }
                         ],
-                        inventoryBooks
+                        books
                     );
                 }
 
@@ -1547,36 +1615,27 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 drawReportSection(
                     doc,
-                    "Demand Analysis"
+                    "Demand Analysis - Last 90 Days",
+                    70
                 );
 
                 const highDemandBooks =
                     books.filter(
                         book =>
-                            Number(
-                                book.borrow_count
-                            ) >= 5
+                            Number(book.recent_borrow_count) >= 5
                     );
 
                 if (highDemandBooks.length === 0) {
 
-                    doc
-                        .fontSize(12)
-                        .font("Helvetica")
-                        .text(
-                            "No significant demand spikes detected."
-                        );
+                    drawReportParagraph(doc, "No titles met the high-demand threshold of 5 borrowing transactions in the last 90 days.");
 
                 } else {
 
                     highDemandBooks.forEach(book => {
-
-                        doc
-                            .fontSize(10)
-                            .font("Helvetica")
-                            .text(
-                                `${book.title} is experiencing strong borrowing demand with ${book.borrow_count} borrow transactions.`
-                            );
+                        drawReportParagraph(
+                            doc,
+                            `${book.title}: ${book.recent_borrow_count} borrowing transactions in the last 90 days; ${book.available_copies} available; ${book.pending_reservations} active pending reservations. ${book.recommendation}`
+                        );
                     });
                 }
 
@@ -1591,31 +1650,13 @@ const exportLibraryIntelligencePDF = (req, res) => {
 
                 drawReportSection(
                     doc,
-                    "Strategic Recommendations"
+                    "Strategic Recommendations",
+                    70
                 );
 
-                doc
-                    .fontSize(10)
-                    .font("Helvetica")
-                    .text(
-                        "• Increase inventory for books with reservation pressure."
-                    );
-
-                doc.text(
-                    "• Follow up on unpaid fines to improve financial health."
-                );
-
-                doc.text(
-                    "• Monitor high-risk members and repeated overdue returns."
-                );
-
-                doc.text(
-                    "• Use borrowing trends to guide future acquisitions."
-                );
-
-                doc.text(
-                    "• Review stock levels in high-demand categories."
-                );
+                recommendations.forEach((recommendation) => {
+                    drawReportParagraph(doc, `- ${recommendation}`);
+                });
 
                 doc.moveDown();
 
